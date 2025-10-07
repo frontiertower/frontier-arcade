@@ -1,0 +1,12 @@
+[submodule "pacman"]
+	path = pacman
+	url = https://github.com/vmihalis/pacman.git
+[submodule "SketchBattles"]
+	path = SketchBattles
+	url = https://github.com/vmihalis/SketchBattles.git
+[submodule "DinoBlasterRunner"]
+	path = DinoBlasterRunner
+	url = https://github.com/vmihalis/DinoBlasterRunner.git
+[submodule "Tower-Madness"]
+	path = Tower-Madness
+	url = https://github.com/alanchelmickjr/Tower-Madness.git
