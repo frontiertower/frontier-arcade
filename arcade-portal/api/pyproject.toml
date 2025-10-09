@@ -1,0 +1,23 @@
+[tool.poetry]
+name = "frontier-arcade-api"
+version = "0.1.0"
+description = "Backend services for the Frontier Arcade Portal"
+authors = ["Frontier Tower Distinguished Engineers"]
+readme = "README.md"
+packages = [{ include = "app" }]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.115.0"
+uvicorn = "^0.30.6"
+pydantic = "^2.6.0"
+python-multipart = "^0.0.9"
+psutil = "^6.0.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.0"
+httpx = "^0.27.0"
+
+[build-system]
+requires = ["poetry-core>=1.7.0"]
+build-backend = "poetry.core.masonry.api"

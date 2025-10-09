@@ -1,0 +1,6 @@
+.svelte-kit
+node_modules
+dist
+storybook-static
+coverage
+.DS_Store

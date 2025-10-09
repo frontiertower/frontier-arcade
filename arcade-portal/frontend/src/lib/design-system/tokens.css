@@ -1,0 +1,331 @@
+/**
+ * Frontier Arcade Portal Design Tokens
+ * 
+ * Based on Frontier Tower brand system with arcade-specific extensions
+ * Version: 1.0
+ */
+
+@theme {
+  /* ===== INHERITED FRONTIER BRAND COLORS ===== */
+  /* Primary Frontier Purple Scale */
+  --color-frontier-50: #f5f3ff;
+  --color-frontier-100: #ede9fe;
+  --color-frontier-200: #ddd6fe;
+  --color-frontier-300: #c4b5fd;
+  --color-frontier-400: #a78bfa;
+  --color-frontier-500: #8b5cf6;
+  --color-frontier-600: #6B46C1;  /* Primary brand color */
+  --color-frontier-700: #5a3aa8;
+  --color-frontier-800: #4c1d95;
+  --color-frontier-900: #3c1a78;
+  --color-frontier-950: #2e1065;
+
+  /* ===== ARCADE-SPECIFIC COLOR EXTENSIONS ===== */
+  /* Neon accent colors for arcade atmosphere */
+  --color-neon-blue: #00ffff;
+  --color-neon-pink: #ff00ff;
+  --color-neon-green: #00ff00;
+  --color-electric-orange: #ff8c00;
+  --color-cyber-yellow: #ffff00;
+  --color-hot-pink: #ff1493;
+  --color-acid-green: #39ff14;
+
+  /* Arcade surface hierarchy - Dark theme base */
+  --surface-arcade-0: #0a0a0a;     /* Deep background */
+  --surface-arcade-1: #1a1a1a;     /* Card backgrounds */
+  --surface-arcade-2: #2a2a2a;     /* Elevated elements */
+  --surface-arcade-3: #3a3a3a;     /* Interactive hover states */
+  --surface-arcade-4: #4a4a4a;     /* Active states */
+
+  /* Semantic colors with neon variants */
+  --color-success: var(--color-neon-green);
+  --color-warning: var(--color-electric-orange);
+  --color-error: #ff4444;
+  --color-info: var(--color-neon-blue);
+
+  /* Game-specific status colors */
+  --color-game-available: var(--color-frontier-500);
+  --color-game-playing: var(--color-neon-green);
+  --color-game-unavailable: #666666;
+  --color-game-loading: var(--color-neon-blue);
+  --color-game-error: var(--color-error);
+
+  /* ===== TYPOGRAPHY SCALE - ARCADE OPTIMIZED ===== */
+  /* Font families */
+  --font-primary: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'SF Mono', 'Monaco', 'Consolas', 'Roboto Mono', monospace;
+
+  /* Type scale - Larger for distance viewing */
+  --text-xs: 0.875rem;    /* 14px - Small labels */
+  --text-sm: 1rem;        /* 16px - Body text minimum */
+  --text-base: 1.125rem;  /* 18px - Body text */
+  --text-lg: 1.25rem;     /* 20px - Subheadings */
+  --text-xl: 1.5rem;      /* 24px - Card titles */
+  --text-2xl: 1.875rem;   /* 30px - Section headers */
+  --text-3xl: 2.25rem;    /* 36px - Page titles */
+  --text-4xl: 3rem;       /* 48px - Hero text */
+  --text-5xl: 3.75rem;    /* 60px - Game titles */
+  --text-6xl: 4.5rem;     /* 72px - Portal branding */
+
+  /* Line heights for readability */
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.75;
+
+  /* Font weights */
+  --font-light: 300;
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+  --font-black: 900;
+
+  /* ===== SPACING SYSTEM ===== */
+  /* 4px base unit system */
+  --space-0: 0;
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+  --space-24: 6rem;     /* 96px */
+  --space-32: 8rem;     /* 128px */
+  --space-40: 10rem;    /* 160px */
+  --space-48: 12rem;    /* 192px */
+  --space-64: 16rem;    /* 256px */
+
+  /* Layout-specific spacing */
+  --container-padding: var(--space-6);
+  --section-spacing: var(--space-24);
+  --card-padding: var(--space-8);
+  --component-gap: var(--space-6);
+
+  /* Arcade-specific spacing */
+  --game-card-gap: var(--space-8);
+  --focus-border-width: 4px;
+  --selection-padding: var(--space-4);
+
+  /* ===== ELEVATION & SHADOWS ===== */
+  /* Standard shadows for depth */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+
+  /* Neon glow effects */
+  --glow-primary: 0 0 20px var(--color-frontier-500);
+  --glow-neon-blue: 0 0 20px var(--color-neon-blue);
+  --glow-neon-pink: 0 0 20px var(--color-neon-pink);
+  --glow-neon-green: 0 0 20px var(--color-neon-green);
+  --glow-success: 0 0 20px var(--color-neon-green);
+  --glow-warning: 0 0 20px var(--color-electric-orange);
+  --glow-error: 0 0 20px var(--color-error);
+
+  /* Border radius scale */
+  --radius-sm: 0.25rem;   /* 4px */
+  --radius-md: 0.5rem;    /* 8px */
+  --radius-lg: 0.75rem;   /* 12px */
+  --radius-xl: 1rem;      /* 16px */
+  --radius-2xl: 1.5rem;   /* 24px */
+  --radius-3xl: 2rem;     /* 32px */
+  --radius-full: 9999px;  /* Fully rounded */
+
+  /* Component-specific radius */
+  --radius-game-card: var(--radius-xl);
+  --radius-button: var(--radius-lg);
+  --radius-focus: var(--radius-md);
+  --radius-modal: var(--radius-2xl);
+
+  /* ===== TRANSITIONS & ANIMATIONS ===== */
+  /* Transition durations */
+  --transition-fast: 0.1s;
+  --transition-normal: 0.2s;
+  --transition-slow: 0.3s;
+
+  /* Transition timing functions */
+  --ease-linear: linear;
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Arcade-specific transitions */
+  --transition-focus: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-game-launch: 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --transition-neon-glow: 2s ease-in-out;
+
+  /* ===== LAYOUT & GRID ===== */
+  /* Breakpoints */
+  --breakpoint-sm: 640px;   /* Small tablets */
+  --breakpoint-md: 768px;   /* Large tablets */
+  --breakpoint-lg: 1024px;  /* Small laptops */
+  --breakpoint-xl: 1280px;  /* Desktops */
+  --breakpoint-2xl: 1536px; /* Large screens */
+
+  /* Arcade-specific breakpoints */
+  --breakpoint-arcade-hd: 1920px;   /* Standard HD arcade */
+  --breakpoint-arcade-4k: 3840px;   /* 4K arcade displays */
+
+  /* Grid system */
+  --grid-cols-1: repeat(1, minmax(0, 1fr));
+  --grid-cols-2: repeat(2, minmax(0, 1fr));
+  --grid-cols-3: repeat(3, minmax(0, 1fr));
+  --grid-cols-4: repeat(4, minmax(0, 1fr));
+  --grid-cols-5: repeat(5, minmax(0, 1fr));
+
+  /* Game grid specific */
+  --game-card-min-width: 320px;
+  --game-grid-gap: var(--space-8);
+
+  /* ===== Z-INDEX SCALE ===== */
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-modal-backdrop: 1040;
+  --z-modal: 1050;
+  --z-popover: 1060;
+  --z-tooltip: 1070;
+  --z-toast: 1080;
+
+  /* ===== ACCESSIBILITY ===== */
+  /* Focus indicators */
+  --focus-ring-width: 2px;
+  --focus-ring-color: var(--color-frontier-500);
+  --focus-ring-offset: 2px;
+
+  /* High contrast adjustments */
+  --contrast-border-width: 2px;
+  --contrast-outline-width: 3px;
+
+  /* Reduced motion */
+  --animation-duration-reduced: 0.01ms;
+}
+
+/* ===== BASE THEME LAYER ===== */
+@layer base {
+  :root {
+    /* 4-level surface hierarchy - Dark theme for arcade */
+    --background: var(--surface-arcade-0);
+    --foreground: #ffffff;
+    --muted: var(--surface-arcade-2);
+    --muted-foreground: #a1a1aa;
+    --border: var(--surface-arcade-3);
+    --border-subtle: var(--surface-arcade-2);
+    --border-strong: var(--surface-arcade-4);
+    
+    /* Primary brand colors */
+    --primary: var(--color-frontier-600);
+    --primary-hover: var(--color-frontier-700);
+    --primary-foreground: #ffffff;
+    
+    /* Surface colors */
+    --surface-0: var(--surface-arcade-0);
+    --surface-1: var(--surface-arcade-1);
+    --surface-2: var(--surface-arcade-2);
+    --surface-3: var(--surface-arcade-3);
+  }
+
+  /* High contrast mode support */
+  @media (prefers-contrast: high) {
+    :root {
+      --color-frontier-600: #0066cc;
+      --surface-arcade-0: #000000;
+      --surface-arcade-1: #ffffff;
+      --border-width: var(--contrast-border-width);
+      --focus-ring-width: var(--contrast-outline-width);
+    }
+  }
+
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --transition-fast: var(--animation-duration-reduced);
+      --transition-normal: var(--animation-duration-reduced);
+      --transition-slow: var(--animation-duration-reduced);
+      --transition-focus: var(--animation-duration-reduced);
+      --transition-game-launch: var(--animation-duration-reduced);
+      --transition-neon-glow: var(--animation-duration-reduced);
+    }
+  }
+
+  /* Dark mode is default for arcade */
+  html {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: var(--font-primary);
+  }
+  
+  body {
+    color: var(--foreground);
+    background-color: var(--background);
+    line-height: var(--leading-normal);
+  }
+
+  /* Typography base styles */
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: var(--font-semibold);
+    letter-spacing: -0.025em;
+    line-height: var(--leading-tight);
+  }
+  
+  h1 {
+    font-size: var(--text-4xl);
+  }
+  
+  h2 {
+    font-size: var(--text-3xl);
+  }
+  
+  h3 {
+    font-size: var(--text-2xl);
+  }
+  
+  h4 {
+    font-size: var(--text-xl);
+  }
+  
+  h5 {
+    font-size: var(--text-lg);
+  }
+  
+  h6 {
+    font-size: var(--text-base);
+  }
+
+  /* Focus styles for accessibility */
+  *:focus {
+    outline: none;
+  }
+  
+  *:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Remove default button styles */
+  button {
+    border: none;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  /* Selection colors */
+  ::selection {
+    background-color: var(--color-frontier-500);
+    color: white;
+  }
+}

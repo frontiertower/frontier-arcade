@@ -1,0 +1,14 @@
+@import '$design/tokens.css';
+@import '$design/components.css';
+@import '$design/arcade-theme.css';
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-primary);
+  background-color: var(--surface-arcade-0);
+  color: var(--foreground, #f0ecff);
+}

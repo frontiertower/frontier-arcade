@@ -8,13 +8,36 @@ Built for the vertical tech community at [Frontier Tower](https://frontiertower.
 
 ## 🚀 Quick Start
 
-Clone the repository with all submodules:
+### Automated Setup (Recommended for New Machines)
+
+Clone the repository, navigate to it, and run the setup script:
+
 ```bash
 git clone --recursive https://github.com/frontiertower/frontier-arcade.git
 cd frontier-arcade
+bash setup_frontier_arcade.sh
+source .venv/bin/activate
 ```
 
-Or if you already cloned it:
+The setup script automatically:
+- Installs `uv` (fast Python package installer)
+- Installs Python 3.12.10
+- Creates a virtual environment in `.venv`
+- Installs all dependencies from `requirements.txt`
+
+### Manual Setup
+
+If you prefer manual setup or already have Python installed:
+
+```bash
+git clone --recursive https://github.com/frontiertower/frontier-arcade.git
+cd frontier-arcade
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+If you already cloned without submodules:
 ```bash
 git submodule update --init --recursive
 ```
