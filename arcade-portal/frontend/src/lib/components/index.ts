@@ -14,6 +14,7 @@ export { default as Modal } from './primitives/Modal.svelte';
 export { default as Icon } from './primitives/Icon.svelte';
 export { default as StatusIndicator } from './primitives/StatusIndicator.svelte';
 export { default as LoadingState } from './primitives/LoadingState.svelte';
+export { default as ErrorBoundary } from './ErrorBoundary.svelte';
 export { createFocusManager } from './experience/focus-manager';
 export type {
   Direction as FocusDirection,

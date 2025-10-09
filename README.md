@@ -89,7 +89,7 @@ npm install
 **Players:** Single Player  
 
 #### The Deets
-- **Tech Stack:** Pure Python with pygame 2.5+
+- **Tech Stack:** Pure Python with pygame 2.6.1+
 - **Classic retro gameplay** with authentic mechanics
 - **Modular architecture** with separate systems for audio, characters, maze, and game logic
 - **Perfect for arcade cabinets** with simple directional controls
@@ -108,7 +108,7 @@ npm install
 #### Installation
 ```bash
 cd pacman
-pip install -r requirements.txt
+pip install pygame>=2.6.1
 python main.py
 ```
 
@@ -210,7 +210,7 @@ npm run dev
 #### Installation
 ```bash
 cd DinoBlasterRunner
-pip install pygame>=2.5.0
+pip install pygame>=2.6.1
 python main.py
 ```
 
@@ -320,7 +320,7 @@ python main.py
 ### Software Dependencies
 ```bash
 # Python games (Pac-Man, Dino Blaster, Tower Madness)
-pip install pygame>=2.5.0
+pip install pygame>=2.6.1
 
 # Sketch Battles (Next.js)
 npm install
