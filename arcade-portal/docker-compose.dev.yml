@@ -1,0 +1,49 @@
+# Docker Compose for Frontier Arcade Portal - Development
+# Hot reload enabled for rapid development
+
+version: '3.9'
+
+services:
+  # Frontend - SvelteKit Portal (Development)
+  frontend-dev:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+      - "6006:6006"  # Storybook
+    environment:
+      - NODE_ENV=development
+      - PUBLIC_API_URL=http://localhost:8000
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/static:/app/static
+      - /app/node_modules  # Prevent overwriting node_modules
+    depends_on:
+      - api-dev
+    networks:
+      - arcade-dev-network
+    command: npm run dev -- --host 0.0.0.0
+
+  # Backend - FastAPI Service (Development)
+  api-dev:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.dev
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - GAME_DIRECTORIES=/games
+      - BASE_DIR=/app
+    volumes:
+      - ./api/app:/app/app
+      - ./api/tests:/app/tests
+      - ${GAMES_PATH:-./games}:/games:ro
+    networks:
+      - arcade-dev-network
+    command: uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+networks:
+  arcade-dev-network:
+    driver: bridge

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
 from typing import List
 
 from fastapi import FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sse_starlette.sse import EventSourceResponse
 
 from .config import Settings, get_settings
 from .game_scanner import GameScanner
@@ -98,22 +101,153 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/v1/health")
     async def health_check():
         cached_at = scanner.cached_timestamp()
-        try:
-            cpu_percent = psutil.cpu_percent(interval=None)
-            memory_percent = psutil.virtual_memory().percent
-        except Exception:
-            cpu_percent = None
-            memory_percent = None
+        system_metrics = manager.get_system_metrics()
+
+        # Fallback to basic psutil if ProcessManager metrics not available
+        if not system_metrics:
+            try:
+                cpu_percent = psutil.cpu_percent(interval=None)
+                memory_percent = psutil.virtual_memory().percent
+            except Exception:
+                cpu_percent = None
+                memory_percent = None
+
+            system_metrics = {
+                "cpu_percent": cpu_percent,
+                "memory_percent": memory_percent,
+            }
 
         return {
             "status": "ok",
             "cached_at": cached_at.isoformat() if cached_at else None,
             "running_games": manager.running_games(),
-            "system": {
-                "cpu_percent": cpu_percent,
-                "memory_percent": memory_percent,
-            },
+            "system": system_metrics,
         }
+
+    @app.get("/api/v1/metrics")
+    async def get_metrics():
+        """Get detailed system and process metrics."""
+        system_metrics = manager.get_system_metrics()
+        process_info = manager.get_all_process_info()
+
+        # Convert ProcessInfo objects to dicts
+        processes = []
+        for proc in process_info:
+            processes.append({
+                "game_id": proc.game_id,
+                "game_title": proc.game_title,
+                "pid": proc.pid,
+                "start_time": proc.start_time.isoformat(),
+                "crash_count": proc.crash_count,
+                "last_crash": proc.last_crash.isoformat() if proc.last_crash else None,
+                "cpu_percent": proc.cpu_percent,
+                "memory_mb": proc.memory_mb,
+                "status": proc.status,
+            })
+
+        return {
+            "system": system_metrics,
+            "processes": processes,
+        }
+
+    @app.get("/api/v1/games/{game_id}/metrics")
+    async def get_game_metrics(game_id: str):
+        """Get detailed metrics for a specific game."""
+        process_info = manager.get_process_info(game_id)
+
+        if not process_info:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No running process found for this game"
+            )
+
+        return {
+            "game_id": process_info.game_id,
+            "game_title": process_info.game_title,
+            "pid": process_info.pid,
+            "start_time": process_info.start_time.isoformat(),
+            "crash_count": process_info.crash_count,
+            "last_crash": process_info.last_crash.isoformat() if process_info.last_crash else None,
+            "cpu_percent": process_info.cpu_percent,
+            "memory_mb": process_info.memory_mb,
+            "status": process_info.status,
+        }
+
+    @app.get("/api/v1/stream/metrics")
+    async def stream_metrics():
+        """Stream real-time system and process metrics via Server-Sent Events."""
+
+        async def event_generator():
+            """Generate metric events every 2 seconds."""
+            try:
+                while True:
+                    # Get current metrics
+                    system_metrics = manager.get_system_metrics()
+                    process_info = manager.get_all_process_info()
+
+                    # Convert ProcessInfo objects to dicts
+                    processes = []
+                    for proc in process_info:
+                        processes.append({
+                            "game_id": proc.game_id,
+                            "game_title": proc.game_title,
+                            "pid": proc.pid,
+                            "start_time": proc.start_time.isoformat(),
+                            "crash_count": proc.crash_count,
+                            "last_crash": proc.last_crash.isoformat() if proc.last_crash else None,
+                            "cpu_percent": proc.cpu_percent,
+                            "memory_mb": proc.memory_mb,
+                            "status": proc.status,
+                        })
+
+                    # Build event data
+                    data = {
+                        "system": system_metrics,
+                        "processes": processes,
+                        "running_games": manager.running_games(),
+                        "timestamp": datetime.now().isoformat(),
+                    }
+
+                    # Add alerts for critical conditions
+                    alerts = []
+                    if system_metrics.get("memory_percent", 0) > 90:
+                        alerts.append({
+                            "level": "critical",
+                            "message": f"System memory usage critical: {system_metrics['memory_percent']:.1f}%"
+                        })
+                    if system_metrics.get("cpu_percent", 0) > 90:
+                        alerts.append({
+                            "level": "warning",
+                            "message": f"High CPU usage: {system_metrics['cpu_percent']:.1f}%"
+                        })
+                    if system_metrics.get("disk_percent", 0) > 90:
+                        alerts.append({
+                            "level": "critical",
+                            "message": f"Low disk space: {system_metrics['disk_percent']:.1f}% used"
+                        })
+
+                    # Check for crashed games
+                    for proc in process_info:
+                        if proc.crash_count > 0:
+                            alerts.append({
+                                "level": "error",
+                                "message": f"{proc.game_title} has crashed {proc.crash_count} times"
+                            })
+
+                    data["alerts"] = alerts
+
+                    yield {
+                        "event": "metrics",
+                        "data": json.dumps(data)
+                    }
+
+                    await asyncio.sleep(2)  # Update every 2 seconds
+
+            except asyncio.CancelledError:
+                # Client disconnected
+                pass
+
+        return EventSourceResponse(event_generator())
 
     return app
 

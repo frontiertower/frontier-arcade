@@ -6,7 +6,7 @@ from enum import Enum
 from pathlib import Path
 from typing import List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 
 class GameType(str, Enum):
@@ -42,10 +42,9 @@ class Game(BaseModel):
     metadata: GameMetadata
     status: GameStatus = GameStatus.available
 
-    class Config:
-        json_encoders = {
-            Path: lambda value: str(value),
-        }
+    @field_serializer('path')
+    def serialize_path(self, path: Path, _info):
+        return str(path)
 
 
 class GameListResponse(BaseModel):

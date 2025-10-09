@@ -809,3 +809,10 @@ export const navigationState = writable<NavigationState>({
 2. Implement core components in Storybook
 3. Integrate with existing Frontier Tower projects
 4. User testing with actual arcade cabinet setup
+### Modal & Dialog System
+
+- **Component**: `Modal.svelte` provides the portal-wide dialog with dismissible header, content, and footer slots.
+- **Backdrop**: Uses `rgba(10,10,10,0.75)` overlay with fade-in animation (`fade-in 0.2s`).
+- **Entry Animation**: Dialog scales from 0.95 to 1 using `modal-pop` easing, aligning with the Week 2 animation guidelines.
+- **Focus Management**: Modal traps keyboard focus within the dialog and restores the previously focused element on close.
+- **Icons**: `Icon.svelte` exposes frontier-specific SVG glyphs (`controller`, `warning`, `info`, etc.) for consistent chrome across modals and status banners.

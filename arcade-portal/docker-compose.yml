@@ -1,0 +1,43 @@
+# Docker Compose for Frontier Arcade Portal
+# Development and production setup
+
+version: '3.9'
+
+services:
+  # Frontend - SvelteKit Portal
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - PUBLIC_API_URL=${PUBLIC_API_URL:-http://localhost:8000}
+    depends_on:
+      - api
+    networks:
+      - arcade-network
+    restart: unless-stopped
+
+  # Backend - FastAPI Service
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - GAME_DIRECTORIES=${GAME_DIRECTORIES:-/games}
+      - BASE_DIR=${BASE_DIR:-/app}
+    volumes:
+      # Mount game directories for access
+      - ${GAMES_PATH:-./games}:/games:ro
+    networks:
+      - arcade-network
+    restart: unless-stopped
+
+networks:
+  arcade-network:
+    driver: bridge

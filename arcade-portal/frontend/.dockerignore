@@ -1,0 +1,36 @@
+# Frontend Docker ignore file
+# Exclude unnecessary files from Docker context
+
+# Dependencies
+node_modules/
+npm-debug.log*
+
+# Build outputs
+.svelte-kit/
+build/
+dist/
+
+# Development files
+.vscode/
+.idea/
+*.log
+
+# Testing
+coverage/
+.nyc_output/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+*.md
+!README.md
+
+# Storybook
+storybook-static/

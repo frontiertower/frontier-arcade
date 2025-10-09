@@ -1,0 +1,514 @@
+/**
+ * Frontier Arcade Portal Animation Library
+ *
+ * Comprehensive animation system optimized for 60fps arcade performance
+ * Version: 1.0
+ */
+
+@layer animations {
+  /* ===== CORE NEON GLOW ANIMATIONS ===== */
+
+  @keyframes neon-glow {
+    0%, 100% {
+      box-shadow: 0 0 10px var(--color-primary);
+    }
+    50% {
+      box-shadow:
+        0 0 20px var(--color-primary),
+        0 0 30px var(--color-primary),
+        0 0 40px var(--color-primary);
+    }
+  }
+
+  @keyframes neon-pulse {
+    0%, 100% {
+      opacity: 1;
+      text-shadow: 0 0 10px currentColor;
+    }
+    50% {
+      opacity: 0.8;
+      text-shadow: 0 0 20px currentColor, 0 0 30px currentColor;
+    }
+  }
+
+  @keyframes neon-border-glow {
+    0%, 100% {
+      border-color: var(--color-frontier-500);
+      box-shadow: 0 0 10px var(--color-frontier-500);
+    }
+    50% {
+      border-color: var(--color-frontier-400);
+      box-shadow:
+        0 0 20px var(--color-frontier-400),
+        0 0 30px var(--color-frontier-500),
+        inset 0 0 10px var(--color-frontier-500);
+    }
+  }
+
+  /* ===== GAME LAUNCH ANIMATIONS ===== */
+
+  @keyframes game-launch {
+    0% {
+      transform: scale(1) rotateY(0deg);
+      opacity: 1;
+    }
+    30% {
+      transform: scale(1.05) rotateY(5deg);
+      opacity: 0.9;
+    }
+    70% {
+      transform: scale(1.2) rotateY(-5deg);
+      opacity: 0.5;
+    }
+    100% {
+      transform: scale(20) rotateY(0deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes game-launch-zoom {
+    0% {
+      transform: scale(1);
+      filter: blur(0);
+    }
+    50% {
+      transform: scale(1.1);
+      filter: blur(2px);
+    }
+    100% {
+      transform: scale(15);
+      filter: blur(20px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes game-card-flip-in {
+    0% {
+      transform: rotateY(90deg) scale(0.5);
+      opacity: 0;
+    }
+    50% {
+      transform: rotateY(-10deg) scale(1.05);
+      opacity: 1;
+    }
+    100% {
+      transform: rotateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes game-exit-sweep {
+    0% {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+    100% {
+      clip-path: inset(0 100% 0 0);
+      opacity: 0;
+    }
+  }
+
+  /* ===== LOADING ANIMATIONS ===== */
+
+  @keyframes loading-spinner {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes loading-pulse {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.5;
+      transform: scale(0.95);
+    }
+  }
+
+  @keyframes loading-dots {
+    0%, 80%, 100% {
+      opacity: 0.3;
+      transform: scale(0.8);
+    }
+    40% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes skeleton-shimmer {
+    0% {
+      background-position: -200% center;
+    }
+    100% {
+      background-position: 200% center;
+    }
+  }
+
+  @keyframes progress-fill {
+    0% {
+      width: 0%;
+    }
+    100% {
+      width: 100%;
+    }
+  }
+
+  @keyframes progress-stripe {
+    0% {
+      background-position: 0 0;
+    }
+    100% {
+      background-position: 40px 0;
+    }
+  }
+
+  /* ===== MICRO-INTERACTIONS ===== */
+
+  @keyframes button-press {
+    0% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(0.95);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes button-ripple {
+    0% {
+      transform: scale(0);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(4);
+      opacity: 0;
+    }
+  }
+
+  @keyframes focus-ring-pulse {
+    0%, 100% {
+      box-shadow: 0 0 0 2px var(--color-frontier-500);
+    }
+    50% {
+      box-shadow: 0 0 0 4px var(--color-frontier-400);
+    }
+  }
+
+  @keyframes hover-lift {
+    0% {
+      transform: translateY(0);
+    }
+    100% {
+      transform: translateY(-4px);
+    }
+  }
+
+  /* ===== MODAL & OVERLAY ANIMATIONS ===== */
+
+  @keyframes modal-fade-in {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes modal-scale-in {
+    0% {
+      transform: scale(0.9);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes modal-slide-up {
+    0% {
+      transform: translateY(50px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes backdrop-blur-in {
+    0% {
+      backdrop-filter: blur(0);
+      background-color: rgba(0, 0, 0, 0);
+    }
+    100% {
+      backdrop-filter: blur(10px);
+      background-color: rgba(0, 0, 0, 0.8);
+    }
+  }
+
+  /* ===== NOTIFICATION ANIMATIONS ===== */
+
+  @keyframes toast-slide-in {
+    0% {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes toast-slide-out {
+    0% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes notification-bounce {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    25% {
+      transform: translateY(-10px);
+    }
+    50% {
+      transform: translateY(0);
+    }
+    75% {
+      transform: translateY(-5px);
+    }
+  }
+
+  /* ===== STATUS INDICATOR ANIMATIONS ===== */
+
+  @keyframes status-pulse {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.6;
+      transform: scale(0.9);
+    }
+  }
+
+  @keyframes status-ping {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    75%, 100% {
+      transform: scale(2);
+      opacity: 0;
+    }
+  }
+
+  @keyframes health-check {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+
+  /* ===== ARCADE-SPECIFIC EFFECTS ===== */
+
+  @keyframes scan-line {
+    0% {
+      transform: translateY(-100%);
+    }
+    100% {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes pixel-glitch {
+    0% {
+      transform: translate(0);
+      clip-path: inset(0);
+    }
+    20% {
+      transform: translate(-2px, 2px);
+      clip-path: inset(0 0 80% 0);
+    }
+    40% {
+      transform: translate(2px, -2px);
+      clip-path: inset(20% 0 0 0);
+    }
+    60% {
+      transform: translate(-2px, 0);
+      clip-path: inset(0 0 0 80%);
+    }
+    80% {
+      transform: translate(2px, 2px);
+      clip-path: inset(0 80% 0 0);
+    }
+    100% {
+      transform: translate(0);
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes retro-flash {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.8;
+      filter: hue-rotate(180deg);
+    }
+  }
+
+  @keyframes energy-wave {
+    0% {
+      transform: scale(0);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(2);
+      opacity: 0;
+    }
+  }
+
+  @keyframes circuit-pulse {
+    0%, 100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  /* ===== UTILITY ANIMATION CLASSES ===== */
+
+  .animate-neon-glow {
+    animation: neon-glow 2s ease-in-out infinite;
+  }
+
+  .animate-neon-pulse {
+    animation: neon-pulse 1.5s ease-in-out infinite;
+  }
+
+  .animate-game-launch {
+    animation: game-launch 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+  }
+
+  .animate-game-launch-zoom {
+    animation: game-launch-zoom 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+
+  .animate-loading-spinner {
+    animation: loading-spinner 1s linear infinite;
+  }
+
+  .animate-loading-pulse {
+    animation: loading-pulse 1.5s ease-in-out infinite;
+  }
+
+  .animate-modal-in {
+    animation: modal-scale-in 0.3s ease-out;
+  }
+
+  .animate-modal-out {
+    animation: modal-scale-in 0.2s ease-in reverse;
+  }
+
+  .animate-toast-in {
+    animation: toast-slide-in 0.3s ease-out;
+  }
+
+  .animate-toast-out {
+    animation: toast-slide-out 0.3s ease-in;
+  }
+
+  .animate-focus-ring {
+    animation: focus-ring-pulse 1s ease-in-out infinite;
+  }
+
+  .animate-status-pulse {
+    animation: status-pulse 2s ease-in-out infinite;
+  }
+
+  .animate-scan-line {
+    animation: scan-line 8s linear infinite;
+  }
+
+  /* ===== PERFORMANCE OPTIMIZATIONS ===== */
+
+  /* Will-change hints for GPU acceleration */
+  .will-animate {
+    will-change: transform, opacity;
+  }
+
+  .will-animate-transform {
+    will-change: transform;
+  }
+
+  .will-animate-opacity {
+    will-change: opacity;
+  }
+
+  /* Composite layers for smooth animations */
+  .game-card,
+  .btn,
+  .modal,
+  .toast {
+    backface-visibility: hidden;
+    transform: translateZ(0);
+    -webkit-font-smoothing: subpixel-antialiased;
+  }
+
+  /* Reduced motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    .animate-neon-glow,
+    .animate-neon-pulse,
+    .animate-loading-pulse,
+    .animate-status-pulse,
+    .animate-scan-line {
+      animation: none !important;
+    }
+  }
+
+  /* High performance mode for arcade cabinets */
+  @media (min-width: 1920px) and (min-height: 1080px) {
+    .game-card {
+      transition-duration: 0.1s;
+    }
+
+    .btn {
+      transition-duration: 0.08s;
+    }
+
+    .animate-game-launch {
+      animation-duration: 0.6s;
+    }
+  }
+}
+
+/* ===== ANIMATION TIMING FUNCTIONS ===== */
+:root {
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-snap: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-elastic: cubic-bezier(0.68, -0.25, 0.265, 1.25);
+}

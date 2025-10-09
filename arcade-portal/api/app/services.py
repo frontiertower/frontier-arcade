@@ -6,16 +6,24 @@ import asyncio
 import os
 import subprocess
 import sys
-from typing import Dict, Iterable, Optional
+from typing import Dict, Iterable, List, Optional
 
 from .models import Game, GameType
+from .process_manager import ProcessManager, ProcessInfo
+
+try:
+    import psutil  # type: ignore
+except ImportError:
+    psutil = None
 
 
 class GameManager:
-    """Manage launching and stopping arcade games."""
+    """Manage launching and stopping arcade games with advanced process monitoring."""
 
     def __init__(self) -> None:
         self._processes: Dict[str, Optional[subprocess.Popen]] = {}
+        self.process_manager = ProcessManager()
+        self._monitoring_started = False
 
     def cleanup(self) -> None:
         finished = [game_id for game_id, process in self._processes.items() if process and process.poll() is not None]
@@ -23,6 +31,11 @@ class GameManager:
             self._processes.pop(game_id, None)
 
     async def launch(self, game: Game) -> bool:
+        # Start monitoring on first launch
+        if not self._monitoring_started:
+            await self.process_manager.start_monitoring()
+            self._monitoring_started = True
+
         self.cleanup()
 
         existing = self._processes.get(game.id)
@@ -47,10 +60,23 @@ class GameManager:
                 )
             except (FileNotFoundError, OSError):
                 return False
+
             self._processes[game.id] = process
+
+            # Register with ProcessManager for monitoring
+            psutil_process = None
+            if psutil and process.pid:
+                try:
+                    psutil_process = psutil.Process(process.pid)
+                except:
+                    pass
+
+            self.process_manager.register_process(game, process.pid, psutil_process)
         else:
             # No local process required (e.g., hosted web game).
             self._processes[game.id] = None
+            # Still register with ProcessManager but with no PID
+            self.process_manager.register_process(game, None)
 
         return True
 
@@ -61,10 +87,12 @@ class GameManager:
 
         if process is None:
             self._processes.pop(game_id, None)
+            self.process_manager.unregister_process(game_id)
             return True
 
         if process.poll() is not None:
             self._processes.pop(game_id, None)
+            self.process_manager.unregister_process(game_id)
             return True
 
         process.terminate()
@@ -75,6 +103,7 @@ class GameManager:
             await asyncio.to_thread(process.wait)
         finally:
             self._processes.pop(game_id, None)
+            self.process_manager.unregister_process(game_id)
 
         return True
 
@@ -105,3 +134,15 @@ class GameManager:
         env["FRONTIER_GAME_TITLE"] = game.title
         env["FRONTIER_GAME_TYPE"] = game.type.value
         return env
+
+    def get_process_info(self, game_id: str) -> Optional[ProcessInfo]:
+        """Get detailed process information for a game."""
+        return self.process_manager.get_process_info(game_id)
+
+    def get_all_process_info(self) -> List[ProcessInfo]:
+        """Get detailed process information for all games."""
+        return self.process_manager.get_all_processes()
+
+    def get_system_metrics(self) -> Dict:
+        """Get overall system metrics."""
+        return self.process_manager.get_system_metrics()

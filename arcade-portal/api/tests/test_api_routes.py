@@ -1,5 +1,5 @@
 import pytest
-from httpx import AsyncClient
+from httpx import AsyncClient, ASGITransport
 
 from app.main import create_app
 from app.config import Settings
@@ -15,7 +15,7 @@ async def test_list_games_with_default_directories(tmp_path, monkeypatch):
     settings = Settings(game_directories=[tmp_path])
     app = create_app(settings)
 
-    async with AsyncClient(app=app, base_url="http://testserver") as client:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client:
         response = await client.get("/api/v1/games")
 
     assert response.status_code == 200
@@ -35,7 +35,7 @@ async def test_launch_and_stop(tmp_path):
     settings = Settings(game_directories=[tmp_path])
     app = create_app(settings)
 
-    async with AsyncClient(app=app, base_url="http://testserver") as client:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client:
         list_resp = await client.get("/api/v1/games")
         game_id = list_resp.json()["games"][0]["id"]
 

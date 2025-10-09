@@ -1,0 +1,24 @@
+# Frontend Development Dockerfile
+# Hot reload enabled for rapid development
+
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install all dependencies (including dev)
+RUN npm ci
+
+# Copy source code
+COPY . .
+
+# Expose ports for dev server and Storybook
+EXPOSE 3000 6006
+
+# Development mode
+ENV NODE_ENV=development
+
+# Default command (can be overridden in docker-compose)
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

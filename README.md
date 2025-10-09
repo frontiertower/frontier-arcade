@@ -8,38 +8,73 @@ Built for the vertical tech community at [Frontier Tower](https://frontiertower.
 
 ## 🚀 Quick Start
 
-### Automated Setup (Recommended for New Machines)
+### Automated Setup (Recommended)
 
-Clone the repository, navigate to it, and run the setup script:
+Clone the repository and run the automated setup script:
 
 ```bash
-git clone --recursive https://github.com/frontiertower/frontier-arcade.git
+git clone https://github.com/frontiertower/frontier-arcade.git
 cd frontier-arcade
 bash setup_frontier_arcade.sh
-source .venv/bin/activate
 ```
 
 The setup script automatically:
-- Installs `uv` (fast Python package installer)
-- Installs Python 3.12.10
-- Creates a virtual environment in `.venv`
-- Installs all dependencies from `requirements.txt`
+1. **Clones all game submodules** (DinoBlasterRunner, Pac-Man, SketchBattles, Tower-Madness)
+2. **Installs `uv`** (fast Python package installer) and refreshes your shell
+3. **Installs Python 3.12.10** with uv
+4. **Creates virtual environments** for the arcade portal API
+5. **Installs all dependencies** automatically
+
+After setup completes, follow the on-screen instructions to:
+1. Start the backend API server
+2. Start the frontend development server
+3. Access the arcade portal at `http://localhost:5173`
+
+### Running the Arcade Portal
+
+**Backend (API Server):**
+```bash
+cd arcade-portal/api
+source .venv/bin/activate
+uvicorn app.main:app --reload
+# Running at http://localhost:8000
+```
+
+**Frontend (Portal UI):**
+```bash
+# In a new terminal
+cd arcade-portal/frontend
+npm install
+npm run dev
+# Running at http://localhost:5173
+```
+
+**Access Points:**
+- **Portal Home:** http://localhost:5173
+- **Admin Dashboard:** http://localhost:5173/admin (real-time metrics)
+- **API Docs:** http://localhost:8000/docs
+- **Health Check:** http://localhost:8000/api/v1/health
 
 ### Manual Setup
 
-If you prefer manual setup or already have Python installed:
+If you prefer manual setup:
 
 ```bash
-git clone --recursive https://github.com/frontiertower/frontier-arcade.git
+git clone https://github.com/frontiertower/frontier-arcade.git
 cd frontier-arcade
+
+# Clone submodules
+git submodule update --init --recursive
+
+# Setup API
+cd arcade-portal/api
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-```
+pip install -e .
 
-If you already cloned without submodules:
-```bash
-git submodule update --init --recursive
+# Setup frontend (in new terminal)
+cd arcade-portal/frontend
+npm install
 ```
 
 ---
