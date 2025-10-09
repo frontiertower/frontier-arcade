@@ -1,16 +1,21 @@
-# 🎮 Frontier Arcade
+# 🎮 Frontier Arcade Portal
 
-**The ultimate retro gaming collection for Frontier Tower's arcade cabinets!**
+**A distinguished game launcher platform for arcade cabinets, built with modern web technology.**
 
-Built for the vertical tech community at [Frontier Tower](https://frontiertower.io) in downtown San Francisco, this arcade collection features four distinct games designed for cabinet play and social gaming experiences.
+The Frontier Arcade Portal is a full-featured game launcher and management system designed for [Frontier Tower's](https://frontiertower.io) arcade cabinets in downtown San Francisco. It provides a unified interface for launching web and Python games, complete with gamepad navigation, session tracking, and real-time system monitoring.
+
+**Platform Highlights:**
+- 🕹️ **Gamepad-First Navigation** - Optimized for arcade stick and button controls
+- 🎯 **Multi-Game Launcher** - Web games (iframe), Python games (subprocess), extensible for more
+- 📊 **Admin Dashboard** - Real-time health metrics, session analytics, system monitoring
+- 🎨 **Arcade-Optimized UI** - High contrast, neon aesthetics, distance-viewable design
+- 🏗️ **Distinguished Engineering** - Factory patterns, state management, event bus, comprehensive test coverage
 
 ---
 
 ## 🚀 Quick Start
 
-### Automated Setup (Recommended)
-
-Clone the repository and run the automated setup script:
+### Automated Setup
 
 ```bash
 git clone https://github.com/frontiertower/frontier-arcade.git
@@ -18,379 +23,246 @@ cd frontier-arcade
 bash setup_frontier_arcade.sh
 ```
 
-The setup script automatically:
-1. **Clones all game submodules** (DinoBlasterRunner, Pac-Man, SketchBattles, Tower-Madness)
-2. **Installs `uv`** (fast Python package installer) and refreshes your shell
-3. **Installs Python 3.12.10** with uv
-4. **Creates virtual environments** for the arcade portal API
-5. **Installs all dependencies** automatically
+The script installs `uv`, Python 3.12, creates virtual environments, and installs all dependencies.
 
-After setup completes, follow the on-screen instructions to:
-1. Start the backend API server
-2. Start the frontend development server
-3. Access the arcade portal at `http://localhost:5173`
+### Running the Portal
 
-### Running the Arcade Portal
-
-**Backend (API Server):**
+**Terminal 1 - Backend API:**
 ```bash
 cd arcade-portal/api
 source .venv/bin/activate
-uvicorn app.main:app --reload
-# Running at http://localhost:8000
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-**Frontend (Portal UI):**
+**Terminal 2 - Frontend UI:**
 ```bash
-# In a new terminal
 cd arcade-portal/frontend
-npm install
-npm run dev
-# Running at http://localhost:5173
+npm install  # first time only
+npm run dev -- --port 3000 --host 0.0.0.0
 ```
 
-**Access Points:**
-- **Portal Home:** http://localhost:5173
-- **Admin Dashboard:** http://localhost:5173/admin (real-time metrics)
-- **API Docs:** http://localhost:8000/docs
-- **Health Check:** http://localhost:8000/api/v1/health
+**Access:**
+- **🎮 Portal:** http://localhost:3000
+- **📊 Admin Dashboard:** http://localhost:3000/admin
+- **📚 API Docs:** http://localhost:8000/docs
+- **💚 Health Check:** http://localhost:8000/api/v1/health
 
-### Manual Setup
-
-If you prefer manual setup:
+### Testing
 
 ```bash
-git clone https://github.com/frontiertower/frontier-arcade.git
-cd frontier-arcade
-
-# Clone submodules
-git submodule update --init --recursive
-
-# Setup API
-cd arcade-portal/api
-python -m venv .venv
-source .venv/bin/activate
-pip install -e .
-
-# Setup frontend (in new terminal)
 cd arcade-portal/frontend
-npm install
+npm test                    # Run full test suite (136 tests)
+npm test -- --watch         # Watch mode for development
+```
+
+---
+
+## 🏛️ Portal Architecture
+
+### Technology Stack
+
+**Frontend:**
+- **SvelteKit** - Fast, reactive framework with excellent DX
+- **TypeScript** - Type safety and maintainability
+- **TailwindCSS 4** - Utility-first styling with custom design tokens
+- **Vitest** - Lightning-fast unit testing (136 tests, 100% pattern coverage)
+
+**Backend:**
+- **FastAPI** - Modern Python API framework
+- **uvicorn** - ASGI server for async Python
+- **Python 3.12** - Latest language features
+
+**Design System:**
+- Arcade-optimized color palette (Frontier purple + neon accents)
+- Gamepad-first navigation with focus management
+- Distance-viewable typography (larger scale)
+- High-contrast UI for arcade cabinet environments
+
+### Design Patterns
+
+The portal is built with production-grade engineering patterns:
+
+| Pattern | Purpose | Implementation |
+|---------|---------|----------------|
+| **Factory** | Game launcher creation | `GameLauncherFactory` creates `WebGameLauncher` or `PythonGameLauncher` based on game type |
+| **Repository** | Data access layer | `GameRepository` with cache strategy for game metadata |
+| **Service Layer** | Business logic | `GameService` orchestrates launchers, notifications, and events |
+| **Observer/Event Bus** | Decoupled events | `EventBus` publishes game lifecycle events (launched, exited, errors) |
+| **State Management** | Centralized state | Redux-inspired `Store` with middleware for logging and persistence |
+| **Cache Strategy** | Performance | LRU and LocalStorage caching with TTL expiration |
+
+**Test Coverage:** 136 tests across 9 test suites covering all patterns and components.
+
+### Key Features
+
+**Game Management:**
+- Launch web games in fullscreen iframes with message passing
+- Launch Python games via subprocess with session tracking
+- Extensible launcher system - add Docker, WASM, or other game types
+- Session management with start/stop lifecycle
+
+**Gamepad Navigation:**
+- D-pad/analog stick for grid navigation
+- A button for selection, B button for back
+- Focus manager with wraparound navigation
+- Keyboard fallback for development
+
+**Admin Dashboard:**
+- Real-time API health monitoring
+- Game launch statistics and error tracking
+- Cache hit rates and performance metrics
+- System status with visual indicators
+
+**Analytics & Monitoring:**
+- Event bus tracks all game launches, exits, and errors
+- Analytics adapter for metrics collection
+- Persistent game session history
+- Repository pattern with caching for performance
+
+### File Structure
+
+```
+arcade-portal/
+├── frontend/
+│   ├── src/
+│   │   ├── lib/
+│   │   │   ├── patterns/
+│   │   │   │   ├── factory/      # Game launcher factory
+│   │   │   │   ├── store/        # State management
+│   │   │   │   ├── events/       # Event bus
+│   │   │   │   ├── repository/   # Data access
+│   │   │   │   ├── service/      # Business logic
+│   │   │   │   └── cache/        # Caching strategies
+│   │   │   ├── components/       # UI components
+│   │   │   └── game-integration/ # Web game manager
+│   │   └── routes/
+│   │       ├── +page.svelte      # Portal home
+│   │       └── admin/            # Admin dashboard
+│   └── tests/                    # 136 tests
+└── api/
+    └── app/
+        ├── main.py               # FastAPI app
+        ├── routes/               # API endpoints
+        └── services/             # Game launch services
 ```
 
 ---
 
 ## 🎯 Game Collection
 
-<details>
-<summary><h3>🟡 Pac-Man Clone</h3></summary>
+The portal launches four distinct games, each in its own submodule repository:
 
-**Platform:** Python + Pygame  
-**Genre:** Classic Arcade  
-**Players:** Single Player  
+| Game | Platform | Players | Genre | Launch Method |
+|------|----------|---------|-------|---------------|
+| 🟡 **[Pac-Man](./pacman)** | Python + Pygame | 1P | Classic Arcade | Python subprocess |
+| 🎨 **[Sketch Battles](./SketchBattles)** | Next.js + React | 1v1 | Social Drawing | Web (iframe) |
+| 🦕 **[Dino Blaster Runner](./DinoBlasterRunner)** | Python + Pygame | 1P | Action Runner | Python subprocess |
+| 🏢 **[Tower Madness](./Tower-Madness)** | Python + Pygame | 1-2P | Elevator Sim | Python subprocess |
 
-#### The Deets
-- **Tech Stack:** Pure Python with pygame 2.6.1+
-- **Classic retro gameplay** with authentic mechanics
-- **Modular architecture** with separate systems for audio, characters, maze, and game logic
-- **Perfect for arcade cabinets** with simple directional controls
-- **Optimized performance** for consistent 60fps gameplay
+**Game Features:**
+- **Pac-Man:** Classic arcade mechanics with authentic ghost AI (~82k LOC)
+- **Sketch Battles:** Real-time multiplayer drawing with Supabase backend (~15k LOC)
+- **Dino Blaster:** Endless runner with bosses, power-ups, and combo scoring (~60k LOC)
+- **Tower Madness:** Meta-game set in actual Frontier Tower SF with 19 floors (~50k LOC)
 
-#### Key Features
-- Authentic Pac-Man mechanics and AI ghost behavior
-- Sound effects and classic arcade audio
-- Maze-based gameplay with power pellets and scoring
-- Clean, maintainable codebase with separation of concerns
-
-#### Controls
-- Arrow keys for movement
-- Classic arcade cabinet joystick compatible
-
-#### Installation
-```bash
-cd pacman
-pip install pygame>=2.6.1
-python main.py
-```
-
-#### File Structure
-```
-pacman/
-├── main.py           # Entry point
-├── src/
-│   ├── game.py       # Core game logic (37k lines)
-│   ├── characters.py # Player and ghost AI (22k lines)
-│   ├── maze.py       # Level generation and collision
-│   ├── audio.py      # Sound management
-│   └── settings.py   # Game configuration
-└── assets/           # Sprites and sounds
-```
-
-</details>
-
-<details>
-<summary><h3>🎨 Sketch Battles</h3></summary>
-
-**Platform:** Next.js + React  
-**Genre:** Social Drawing Game  
-**Players:** 1v1 Multiplayer  
-
-#### The Deets
-- **Tech Stack:** Next.js 15, React 19, TypeScript, Supabase
-- **Real-time multiplayer** drawing battles with live updates
-- **Touch-optimized** for tablet/touch screen arcade setups
-- **Complete game loop** from lobby to scoring with spectator-friendly design
-- **Database-backed** with user sessions and game history
-
-#### Key Features
-- Real-time drawing canvas with Konva.js for smooth performance
-- Room-based multiplayer with 6-character join codes
-- 60-second timed drawing rounds with auto-submission
-- Manual voting system with side-by-side drawing comparison
-- Responsive design optimized for arcade touch screens
-- Anonymous authentication with usernames
-- Drawing tools: brush sizes (2-15px), 12-color palette, eraser
-
-#### Technology Highlights
-- **Supabase** for real-time sync, auth, and image storage
-- **Konva.js** for high-performance drawing canvas
-- **TypeScript** for type safety and maintainability
-- **TailwindCSS** for responsive arcade-friendly UI
-
-#### Installation
-```bash
-cd SketchBattles
-npm install
-npm run dev
-```
-
-#### Arcade Setup
-- Works best with touch screen displays
-- Can adapt to tablet-style arcade cabinets
-- Supports multiple simultaneous games/rooms
-
-</details>
-
-<details>
-<summary><h3>🦕 Dino Blaster Runner</h3></summary>
-
-**Platform:** Python + Pygame  
-**Genre:** Action Platformer / Endless Runner  
-**Players:** Single Player  
-
-#### The Deets
-- **Tech Stack:** Python 3.x with pygame, modular game architecture
-- **Endless runner** meets **shoot-em-up** in a dinosaur-themed adventure
-- **Complex systems** including bosses, power-ups, combo scoring, and stage progression
-- **Arcade-optimized** with simple 2-button gameplay (jump + shoot)
-- **High-score driven** gameplay perfect for competitive arcade sessions
-
-#### Key Features
-- **Auto-running gameplay** with jump and shoot mechanics
-- **Dynamic difficulty scaling** with stage-based progression
-- **Boss battles** with the Sky Guardian and special attack patterns
-- **Power-up system** with temporary abilities and visual effects
-- **Combo scoring** with multipliers and bonus systems
-- **Hazard management** with environmental obstacles
-- **Audio system** with dynamic sound effects
-- **Persistent leaderboards** for arcade competition
-
-#### Advanced Systems
-- **Stage Manager** for progressive difficulty and themes
-- **Enemy variety** with different AI behaviors and spawn patterns
-- **Projectile physics** for both player and enemy attacks
-- **Input Manager** for responsive arcade controls
-- **UI system** with real-time score, health, and power-up displays
-
-#### Controls
-- **Jump:** Space bar / Arcade button 1
-- **Shoot:** Enter/Ctrl / Arcade button 2
-- **Restart:** R key
-- **Pause:** P key
-
-#### Installation
-```bash
-cd DinoBlasterRunner
-pip install pygame>=2.6.1
-python main.py
-```
-
-#### File Structure
-```
-DinoBlasterRunner/
-├── main.py              # Game entry point (21k lines)
-├── player.py            # Player mechanics and physics
-├── enemies/             # Enemy types and AI
-├── bosses/              # Boss battle systems
-├── powerups.py          # Power-up systems
-├── stage_manager.py     # Difficulty progression
-├── audio.py             # Sound effects
-└── settings.py          # Game configuration
-```
-
-</details>
-
-<details>
-<summary><h3>🏢 Tower Madness</h3></summary>
-
-**Platform:** Python + Pygame  
-**Genre:** Simulation / Strategy  
-**Players:** 1-2 Players (Co-op/Competitive)  
-
-#### The Deets
-- **Tech Stack:** Python with pygame, async web compatibility
-- **Elevator operator simulator** set in the actual Frontier Tower SF
-- **Meta-gaming experience** - play AS the building you're IN
-- **2-player arcade support** with cooperative and competitive modes
-- **Rich narrative** with 19 unique floors and special events
-
-#### Key Features
-- **19 Unique Floors** each with distinct themes and purposes
-- **Dynamic disaster system** including floods and emergency evacuations
-- **Special NPCs** including real Frontier Tower personalities
-- **2-Player modes** with split controls and shared objectives
-- **Visual effects** with floor-specific lighting and particle systems
-- **Real-time scoring** with delivery bonuses and penalties
-- **Chaos/Harmony system** affecting gameplay balance
-
-#### Floor Highlights
-- **Floor 4:** Alan's Good Robot Lab (love-powered robots!)
-- **Floor 2:** The Spaceship (event space - meta: where game was built!)
-- **Basement:** Robot Fight Club (evil robots escape upward)
-- **Roof:** Secret Rave (ultimate escape destination)
-- **Street Level:** Navigate SF urban challenges to reach entrance
-
-#### Special Events
-- **Flood Disasters** 🌊 - Rising water threatens lower floors
-- **Hackathon Events** 💻 - Floor 2 floods with developers
-- **Demo Buttons** - Instant disaster triggers for arcade demos
-- **Hero Appearances** - Xeno resolves ALL disasters when rescued
-
-#### 2-Player Arcade Features
-- **Split Controls:** Player 1 = elevator movement, Player 2 = doors/systems
-- **Cooperative Mode:** Work together to manage passenger flow
-- **Competitive Mode:** Individual scoring while sharing disasters
-- **Dual Scoring:** Both individual and team performance tracking
-
-#### Controls
-- **W/↑:** Move elevator UP
-- **S/↓:** Move elevator DOWN
-- **E/Space:** Open/Close doors
-- **P:** Pause
-- **Demo Buttons:** Top-right corner for instant events
-
-#### Installation
-```bash
-cd Tower-Madness
-pip install -r requirements.txt
-python main.py
-```
-
-#### Scoring System
-- **+10:** Basic passenger delivery
-- **+20:** Good Robot to Floor 4
-- **+30:** Anyone to Secret Roof Rave
-- **+100:** Rescue Xeno (ends all disasters!)
-- **-10:** Passenger patience timeout
-- **-20:** Evil robot escapes to upper floors
-
-</details>
+See individual game repositories for detailed setup, controls, and customization options.
 
 ---
 
-## 🎮 Arcade Cabinet Compatibility
+## 🛠️ Development
 
-| Game | Single Player | Multiplayer | Touch Screen | Standard Controls |
-|------|---------------|-------------|--------------|-------------------|
-| **Pac-Man** | ✅ | ❌ | ❌ | ✅ Perfect |
-| **Sketch Battles** | ❌ | ✅ (1v1) | ✅ Required | 🔶 Limited |
-| **Dino Blaster** | ✅ | ❌ | ❌ | ✅ Perfect |
-| **Tower Madness** | ✅ | ✅ (Co-op) | ❌ | ✅ Perfect |
+### Adding a New Game Type
 
----
+The Factory Pattern makes it easy to add new game types (Docker, WASM, etc.):
 
-## 🛠️ Technical Requirements
+1. **Create a new launcher** implementing `IGameLauncher`:
+   ```typescript
+   // frontend/src/lib/patterns/factory/DockerGameLauncher.ts
+   export class DockerGameLauncher implements IGameLauncher {
+     readonly type = 'docker';
 
-### Hardware Recommendations
-- **CPU:** Modern multi-core processor
-- **RAM:** 4GB+ for smooth operation
-- **Display:** 1920x1080 minimum (4K preferred for Sketch Battles)
-- **Input:** Arcade joysticks + 2-4 buttons per player
-- **Optional:** Touch screen for Sketch Battles
+     async launch(game: Game, options?: LaunchOptions): Promise<void> {
+       // Your Docker container launch logic
+     }
 
-### Software Dependencies
-```bash
-# Python games (Pac-Man, Dino Blaster, Tower Madness)
-pip install pygame>=2.6.1
+     async stop(gameId: string): Promise<void> {
+       // Cleanup logic
+     }
 
-# Sketch Battles (Next.js)
-npm install
+     // Implement other interface methods...
+   }
+   ```
+
+2. **Register the launcher**:
+   ```typescript
+   // frontend/src/lib/patterns/factory/GameLauncherFactory.ts
+   private registerDefaultLaunchers(): void {
+     this.register('web', new WebGameLauncher());
+     this.register('python', new PythonGameLauncher());
+     this.register('docker', new DockerGameLauncher());  // Add this
+   }
+   ```
+
+3. **Add tests** in `factory.test.ts` following existing patterns
+
+4. **Update API** if backend changes are needed for the new launcher type
+
+### Project Structure
+
+```
+arcade-portal/
+├── frontend/           # SvelteKit + TypeScript portal UI
+│   ├── src/lib/patterns/  # Design patterns (factory, store, events, etc.)
+│   └── tests/          # Vitest test suite (136 tests)
+├── api/                # FastAPI backend for Python game launching
+├── docs/               # Architecture and design documentation
+│   ├── design/         # Design system, UI patterns
+│   └── planning/       # Project roadmaps and status
+└── [game-repos]/       # Git submodules for each game
 ```
 
-### Network Requirements
-- **Sketch Battles:** Internet connection for Supabase backend
-- **Other games:** Fully offline capable
+### Code Quality
 
----
-
-## 🏗️ Development & Customization
-
-### Game Modifications
-Each game is designed with modular architecture for easy customization:
-
-- **Pac-Man:** Modify `src/settings.py` for speed, scoring, and difficulty
-- **Sketch Battles:** Adjust room settings and drawing tools in configuration files
-- **Dino Blaster:** Customize enemies, power-ups, and difficulty in respective modules
-- **Tower Madness:** Add floors, NPCs, and events through the game entity system
-
-### Arcade Integration
-All Python games support:
-- Custom key mapping for arcade buttons
-- Fullscreen display modes
-- High-score persistence
-- Demo/attract modes
-
----
-
-## 📊 Game Statistics
-
-| Metric | Pac-Man | Sketch Battles | Dino Blaster | Tower Madness |
-|--------|---------|----------------|--------------|---------------|
-| **Lines of Code** | ~82K | ~15K+ | ~60K+ | ~50K+ |
-| **Avg Session** | 5-10 min | 3-5 min | 2-8 min | 10-20 min |
-| **Replay Value** | High | Very High | Very High | High |
-| **Social Factor** | Low | Very High | Medium | High |
-| **Skill Ceiling** | High | Medium | High | Medium |
-
----
-
-## 🎯 Perfect For
-
-- **Frontier Tower residents** experiencing their building in game form
-- **Retro arcade enthusiasts** wanting classic and modern gameplay
-- **Social gaming sessions** with friends and colleagues
-- **Tech community events** and hackathon entertainment
-- **Nostalgic gamers** and modern indie game fans
+- **TypeScript:** Strict mode enabled, no `any` types
+- **Tests:** 136 tests across all patterns and components
+- **Patterns:** Factory, Repository, Service Layer, Event Bus, State Management
+- **Linting:** ESLint + Prettier for consistent code style
+- **Documentation:** Inline JSDoc comments for all public APIs
 
 ---
 
 ## 🤝 Contributing
 
-Each game maintains its own development workflow:
-- Fork the main repository
-- Make changes in the appropriate submodule
-- Test on target arcade hardware
-- Submit pull requests with cabinet compatibility notes
+### Portal Development
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Write tests for new functionality
+4. Ensure all tests pass (`npm test`)
+5. Update documentation as needed
+6. Submit a pull request
+
+### Game Development
+- Each game is in its own submodule repository
+- See individual game READMEs for contribution guidelines
+- Test on actual arcade hardware when possible
+
+### Design System
+- Follow arcade-first design principles
+- Maintain gamepad navigation support
+- Ensure high contrast for distance viewing
+- See `docs/design/DESIGN_SYSTEM.md` for guidelines
 
 ---
 
-## 📞 Support
+## 📚 Documentation
 
-- **General Issues:** Create issues in this main repository
-- **Game-Specific Issues:** Use the individual game repositories
-- **Arcade Hardware:** Contact Frontier Tower tech team
+- **[Design System](./arcade-portal/docs/design/DESIGN_SYSTEM.md)** - UI/UX guidelines, components, patterns
+- **[Event Bus](./arcade-portal/docs/patterns/EVENT_BUS.md)** - Observer pattern implementation
+- **[Project Status](./arcade-portal/docs/planning/OVERALL_PROJECT_STATUS.md)** - Current phase and roadmap
+- **[Phase 4 Roadmap](./arcade-portal/docs/planning/PHASE_4_COMPLETION_ROADMAP.md)** - Advanced features plan
 
 ---
 
 **Built with ♥ for the Frontier Tower community**
 
-*Bringing retro gaming culture to the vertical village of frontier technologies*
+*A distinguished game launcher platform bringing modern engineering to retro arcade gaming*
