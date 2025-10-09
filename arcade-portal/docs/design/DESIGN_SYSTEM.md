@@ -207,6 +207,7 @@ The Frontier Arcade Portal design system provides a comprehensive visual languag
 - **Composed UI**: `GameCard`, `NavigationGrid`, `Modal`, `HeroPanel`.
 - **Experience Managers**: `FocusManager`, `InputHints`, `AnimationOrchestrator`.
 - **Screens**: Portal shell, admin dashboard, configuration flows.
+- **Design Patterns**: Repository, Service Layer, Cache Strategy, Observer/EventBus, Factory Pattern, State Management Store.
 
 ### Naming & API Conventions
 - Svelte component filenames use `PascalCase.svelte`.
@@ -216,22 +217,31 @@ The Frontier Arcade Portal design system provides a comprehensive visual languag
 
 ### File Layout (Draft)
 ```
-src/lib/components/
-├── primitives/
-│   ├── Button.svelte
-│   ├── StatusIndicator.svelte
-│   └── ControlHint.svelte
-├── experience/
-│   ├── FocusManager.svelte
-│   ├── GamepadPrompt.svelte
-│   └── AnimationLayer.svelte
-├── portal/
-│   ├── GameCard.svelte
-│   ├── NavigationGrid.svelte
-│   └── PortalShell.svelte
-└── overlays/
-    ├── Modal.svelte
-    └── Toast.svelte
+src/lib/
+├── components/
+│   ├── primitives/
+│   │   ├── Button.svelte
+│   │   ├── StatusIndicator.svelte
+│   │   └── ControlHint.svelte
+│   ├── experience/
+│   │   ├── FocusManager.svelte
+│   │   ├── GamepadPrompt.svelte
+│   │   └── AnimationLayer.svelte
+│   ├── portal/
+│   │   ├── GameCard.svelte
+│   │   ├── NavigationGrid.svelte
+│   │   └── PortalShell.svelte
+│   └── overlays/
+│       ├── Modal.svelte
+│       └── Toast.svelte
+└── patterns/
+    ├── cache/          # Cache Strategy Pattern
+    ├── repository/     # Repository Pattern
+    ├── service/        # Service Layer with DI
+    ├── events/         # Observer/Event Bus Pattern
+    ├── factory/        # Factory Pattern for Game Launchers
+    ├── store/          # State Management Store Pattern
+    └── index.ts
 ```
 
 ---
@@ -809,6 +819,218 @@ export const navigationState = writable<NavigationState>({
 2. Implement core components in Storybook
 3. Integrate with existing Frontier Tower projects
 4. User testing with actual arcade cabinet setup
+
+---
+
+## Advanced Design Patterns
+
+### Factory Pattern for Game Launchers
+
+#### Purpose
+The Factory Pattern provides a clean, extensible way to create game launcher instances based on game type. This decouples the game service from specific launcher implementations and allows easy addition of new game types.
+
+#### Architecture
+
+**Core Interfaces:**
+```typescript
+interface IGameLauncher {
+  launch(game: Game, options?: LaunchOptions): Promise<void>;
+  stop(gameId: string): Promise<void>;
+  isRunning(gameId: string): boolean;
+  getSession(gameId: string): GameSession | null;
+  getStatistics(): LauncherStatistics;
+  readonly type: string;
+}
+
+interface IGameLauncherFactory {
+  register(gameType: string, launcher: IGameLauncher): void;
+  getLauncher(game: Game): IGameLauncher;
+  hasLauncher(gameType: string): boolean;
+  getSupportedTypes(): string[];
+}
+```
+
+**Implementations:**
+- `WebGameLauncher`: Adapter wrapping WebGameManager for web-based games
+- `PythonGameLauncher`: Launcher for Python games via backend API
+- `GameLauncherFactory`: Singleton factory managing launcher registry
+
+#### Usage Example
+```typescript
+// Service layer uses factory to get appropriate launcher
+const launcher = launcherFactory.getLauncher(game);
+await launcher.launch(game, { enableFullscreen: true, enableSound: true });
+
+// Register custom launcher for new game type
+const dockerLauncher = new DockerGameLauncher();
+launcherFactory.register('docker', dockerLauncher);
+```
+
+#### Benefits
+- **Open/Closed Principle**: Add new game types without modifying existing code
+- **Single Responsibility**: Each launcher handles one game type
+- **Testability**: Easy to mock and test launchers independently
+- **Flexibility**: Runtime registration of custom launchers
+
+#### File Structure
+```
+src/lib/patterns/factory/
+├── types.ts                 # Core interfaces
+├── GameLauncherFactory.ts   # Singleton factory
+├── WebGameLauncher.ts       # Web game launcher
+├── PythonGameLauncher.ts    # Python game launcher
+├── factory.test.ts          # Comprehensive tests (28 tests)
+└── index.ts                 # Public exports
+```
+
+### State Management Store Pattern
+
+#### Purpose
+The Store Pattern provides centralized, predictable state management with middleware support. Inspired by Redux, it enables type-safe state updates through actions and reducers while supporting cross-cutting concerns via middleware.
+
+#### Architecture
+
+**Core Concepts:**
+```typescript
+// State shape
+interface AppState {
+  games: GameState;
+  ui: UIState;
+  // ... other slices
+}
+
+// Actions
+interface Action<T = string, P = any> {
+  type: T;
+  payload?: P;
+}
+
+// Reducer - pure function
+type Reducer<S> = (state: S, action: Action) => S;
+
+// Middleware - cross-cutting concerns
+type Middleware<S> = (
+  store: IStore<S>
+) => (next: (action: Action) => void) => (action: Action) => void;
+```
+
+**Store Implementation:**
+- **Immutable Updates**: All state changes create new objects
+- **Middleware Pipeline**: Logging, persistence, analytics
+- **Subscription System**: Components subscribe to state changes
+- **Reducer Composition**: Combine multiple reducers for modularity
+
+#### Game State Slice
+```typescript
+// Game state shape
+interface GameState {
+  games: Game[];
+  currentGameId: string | null;
+  loading: boolean;
+  error: string | null;
+  searchQuery: string;
+  filteredGames: Game[];
+}
+
+// Action creators
+const gameActions = {
+  setGames: (games: Game[]) => ({ type: 'game/setGames', payload: games }),
+  setCurrentGame: (gameId: string | null) => ({ type: 'game/setCurrentGame', payload: gameId }),
+  setLoading: (loading: boolean) => ({ type: 'game/setLoading', payload: loading }),
+  setError: (error: string) => ({ type: 'game/setError', payload: error }),
+  // ... more actions
+};
+
+// Reducer handles actions immutably
+const gameReducer: Reducer<GameState> = (state, action) => {
+  switch (action.type) {
+    case 'game/setGames':
+      return { ...state, games: action.payload, filteredGames: action.payload };
+    case 'game/setCurrentGame':
+      return { ...state, currentGameId: action.payload };
+    // ... more cases
+    default:
+      return state;
+  }
+};
+```
+
+#### Middleware System
+
+**Logging Middleware:**
+```typescript
+const loggingMiddleware = createLoggingMiddleware({
+  enabled: true,
+  level: 'log',
+  collapsed: false,
+  filter: (action) => !action.type.startsWith('@@internal')
+});
+```
+
+**Persistence Middleware:**
+```typescript
+const persistenceMiddleware = createPersistenceMiddleware({
+  key: 'arcade-portal-state',
+  debounce: 300,
+  serialize: (state) => ({ games: state.games }), // Only persist certain slices
+  deserialize: (saved) => ({ ...initialState, ...saved })
+});
+```
+
+#### Usage Example
+```typescript
+// Create store with middleware
+const store = createStore({
+  reducer: gameReducer,
+  initialState: initialGameState,
+  middleware: [loggingMiddleware, persistenceMiddleware]
+});
+
+// Subscribe to changes
+const unsubscribe = store.subscribe((state) => {
+  console.log('State changed:', state);
+});
+
+// Dispatch actions
+store.dispatch(gameActions.setGames(games));
+store.dispatch(gameActions.setCurrentGame('game-1'));
+
+// Clean up
+unsubscribe();
+```
+
+#### Benefits
+- **Predictable State**: Single source of truth with clear update path
+- **Time Travel**: Middleware can log all actions for debugging
+- **Persistence**: Automatic state saving/loading via middleware
+- **Testability**: Pure reducers are easy to test
+- **Scalability**: Combine reducers for modular state management
+
+#### File Structure
+```
+src/lib/patterns/store/
+├── types.ts                      # Core interfaces
+├── Store.ts                      # Store implementation
+├── middleware/
+│   ├── loggingMiddleware.ts      # Development logging
+│   ├── persistenceMiddleware.ts  # LocalStorage persistence
+│   └── index.ts
+├── slices/
+│   ├── gameSlice.ts              # Game state management
+│   └── ...                       # Future slices
+├── store.test.ts                 # Comprehensive tests (27 tests)
+└── index.ts                      # Public exports
+```
+
+#### Testing Coverage
+- **Store Tests**: 9 tests covering state, dispatch, listeners
+- **Middleware Tests**: 7 tests for logging and persistence
+- **Reducer Composition**: 2 tests for combineReducers
+- **Game Slice Tests**: 9 tests for all action creators
+- **Total**: 27 comprehensive tests with 100% coverage
+
+---
+
 ### Modal & Dialog System
 
 - **Component**: `Modal.svelte` provides the portal-wide dialog with dismissible header, content, and footer slots.

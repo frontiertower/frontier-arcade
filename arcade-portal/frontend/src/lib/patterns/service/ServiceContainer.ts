@@ -9,11 +9,14 @@ import { ApiClient, GameRepository, HealthRepository } from '../repository';
 import { GameService } from './GameService';
 import { HealthService } from './HealthService';
 import { NotificationService } from './NotificationService';
-import { WebGameManager } from '$lib/game-integration';
+import { EventBus } from '../events';
+import { GameLauncherFactory } from '../factory';
 
 import type { IGameService, IHealthService, INotificationService } from './types';
 import type { IGameRepository, IHealthRepository } from '../repository';
 import type { ICacheStrategy } from '../cache';
+import type { IEventBus } from '../events';
+import type { IGameLauncherFactory } from '../factory';
 
 /**
  * Service Container - Singleton
@@ -26,6 +29,8 @@ export class ServiceContainer {
   // Infrastructure
   private _cache: ICacheStrategy | null = null;
   private _apiClient: ApiClient | null = null;
+  private _eventBus: IEventBus | null = null;
+  private _launcherFactory: IGameLauncherFactory | null = null;
 
   // Repositories
   private _gameRepository: IGameRepository | null = null;
@@ -35,9 +40,6 @@ export class ServiceContainer {
   private _gameService: IGameService | null = null;
   private _healthService: IHealthService | null = null;
   private _notificationService: INotificationService | null = null;
-
-  // Managers
-  private _webGameManager: WebGameManager | null = null;
 
   private constructor() {}
 
@@ -62,6 +64,20 @@ export class ServiceContainer {
       this._apiClient = new ApiClient();
     }
     return this._apiClient;
+  }
+
+  get eventBus(): IEventBus {
+    if (!this._eventBus) {
+      this._eventBus = new EventBus();
+    }
+    return this._eventBus;
+  }
+
+  get launcherFactory(): IGameLauncherFactory {
+    if (!this._launcherFactory) {
+      this._launcherFactory = GameLauncherFactory.getInstance();
+    }
+    return this._launcherFactory;
   }
 
   // Repositories
@@ -94,7 +110,8 @@ export class ServiceContainer {
       this._gameService = new GameService(
         this.gameRepository,
         this.notificationService,
-        this.webGameManager
+        this.launcherFactory,
+        this.eventBus
       );
     }
     return this._gameService;
@@ -105,15 +122,6 @@ export class ServiceContainer {
       this._healthService = new HealthService(this.healthRepository, this.notificationService);
     }
     return this._healthService;
-  }
-
-  // Managers
-
-  get webGameManager(): WebGameManager {
-    if (!this._webGameManager) {
-      this._webGameManager = WebGameManager.getInstance();
-    }
-    return this._webGameManager;
   }
 
   /**
