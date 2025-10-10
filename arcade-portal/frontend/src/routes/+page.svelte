@@ -20,7 +20,7 @@
   import type { ApiGame } from '$stores/games';
   import { invalidate, goto } from '$app/navigation';
 
-  export let data: { games: ApiGame[] | null; error: string | null; cached: boolean; cachedAt: string | null };
+  let { data }: { data: { games: ApiGame[] | null; error: string | null; cached: boolean; cachedAt: string | null } } = $props();
 
   if (data.games) {
     loadGames(data.games.map(mapApiGame));
