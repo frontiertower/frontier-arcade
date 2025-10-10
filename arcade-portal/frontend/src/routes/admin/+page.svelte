@@ -4,7 +4,7 @@
   import type { ApiGame } from '$stores/games';
   import { onMount, onDestroy } from 'svelte';
 
-  export let data: { games: ApiGame[]; health: any };
+  let { data }: { data: { games: ApiGame[]; health: any } } = $props();
 
   const mappedGames = data.games.map(mapApiGame);
 
