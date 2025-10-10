@@ -45,20 +45,35 @@ class GameManager:
         command = game.metadata.launch_command
         if command is None:
             if game.type == GameType.python:
-                command = [sys.executable, "main.py"]
+                # Use python3 from PATH, not sys.executable (which is the API's venv)
+                # Games may have their own dependencies or use system Python
+                command = ["python3", "main.py"]
             else:
                 command = None  # Assume web runtime handles it externally.
 
         if command:
+            # Create logs directory if it doesn't exist
+            log_dir = os.path.join(os.path.dirname(__file__), "../../logs")
+            os.makedirs(log_dir, exist_ok=True)
+            stderr_log = open(os.path.join(log_dir, f"{game.id}.stderr.log"), "a")
+
             try:
                 process = subprocess.Popen(
                     command,
                     cwd=str(game.path),
                     stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
+                    stderr=stderr_log,
                     env=self._build_env(game),
                 )
             except (FileNotFoundError, OSError):
+                stderr_log.close()
+                return False
+
+            # Wait briefly to detect immediate crashes
+            await asyncio.sleep(0.3)
+            if process.poll() is not None:
+                # Process crashed immediately
+                stderr_log.close()
                 return False
 
             self._processes[game.id] = process
@@ -133,6 +148,12 @@ class GameManager:
         env["FRONTIER_GAME_ID"] = game.id
         env["FRONTIER_GAME_TITLE"] = game.title
         env["FRONTIER_GAME_TYPE"] = game.type.value
+
+        # Configure SDL for headless pygame (no display/audio hardware)
+        # This prevents pygame from crashing when DISPLAY is not available
+        env["SDL_VIDEODRIVER"] = "dummy"
+        env["SDL_AUDIODRIVER"] = "dummy"
+
         return env
 
     def get_process_info(self, game_id: str) -> Optional[ProcessInfo]:
