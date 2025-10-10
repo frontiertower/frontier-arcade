@@ -29,7 +29,7 @@
   }
 
   let focusedGame: NavigationGame | null = getFocusedGame();
-  let currentCategory = 'featured';
+  let currentCategory = 'all';
   let gamepadManager: GamepadManager | null = null;
   let gamepadState: GamepadConnectionState = {
     connected: 0,
