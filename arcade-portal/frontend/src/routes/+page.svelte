@@ -38,22 +38,25 @@
   };
   let disconnectGamepadState: (() => void) | null = null;
 
-  $: games = $gamesStore;
-  $: availableGameCount = $gameCountStore;
-  $: featuredGames = $featuredGamesStore;
+  let games = $derived($gamesStore);
+  let availableGameCount = $derived($gameCountStore);
+  let featuredGames = $derived($featuredGamesStore);
 
-  $: filteredGames =
+  let filteredGames = $derived(
     currentCategory === 'all'
       ? games
-      : games.filter((game) => game.tags?.includes(currentCategory));
+      : games.filter((game) => game.tags?.includes(currentCategory))
+  );
 
-  $: if (filteredGames.length > 0) {
-    if (!focusedGame || !filteredGames.some((game) => game.id === focusedGame?.id)) {
-      focusedGame = filteredGames[0];
+  $effect(() => {
+    if (filteredGames.length > 0) {
+      if (!focusedGame || !filteredGames.some((game) => game.id === focusedGame?.id)) {
+        focusedGame = filteredGames[0];
+      }
+    } else {
+      focusedGame = null;
     }
-  } else {
-    focusedGame = null;
-  }
+  });
 
   onMount(() => {
     if (!browser) return;
