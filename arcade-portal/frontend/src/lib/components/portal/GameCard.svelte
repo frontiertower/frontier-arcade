@@ -146,7 +146,7 @@
     flex-direction: column;
     gap: var(--space-4);
     width: 100%;
-    min-width: var(--game-card-min-width);
+    min-width: 0;
     aspect-ratio: 4 / 3;
     overflow: hidden;
     box-shadow: var(--shadow-md);

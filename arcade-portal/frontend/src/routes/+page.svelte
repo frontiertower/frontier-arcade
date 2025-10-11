@@ -205,10 +205,12 @@
   /* ARCADE CABINET - CRT Screen Aesthetic */
   .arcade-cabinet {
     min-height: 100vh;
+    max-width: 100vw;
     background: #000000;
     position: relative;
     display: flex;
     flex-direction: column;
+    overflow-x: hidden;
   }
 
   /* CRT Scanline Effect */
@@ -292,6 +294,9 @@
     padding: var(--space-6);
     position: relative;
     z-index: 2;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
   }
 
   .arcade-alert {

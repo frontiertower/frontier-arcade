@@ -282,6 +282,9 @@
     gap: var(--game-grid-gap);
     padding: var(--space-8);
     outline: none;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
   }
 
   .navigation-grid:focus-visible {
