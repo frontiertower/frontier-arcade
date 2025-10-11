@@ -32,6 +32,9 @@ class GameScanner:
                 for entry in base_dir.iterdir():
                     if not entry.is_dir():
                         continue
+                    # Skip the arcade-portal itself
+                    if entry.name.lower() == 'arcade-portal':
+                        continue
                     game = await self._analyze_directory(entry)
                     if game:
                         games.append(game)

@@ -28,15 +28,15 @@
     resetGames();
   }
 
-  let focusedGame: NavigationGame | null = getFocusedGame();
-  let currentCategory = 'all';
-  let gamepadManager: GamepadManager | null = null;
-  let gamepadState: GamepadConnectionState = {
+  let focusedGame = $state<NavigationGame | null>(getFocusedGame());
+  let currentCategory = $state('all');
+  let gamepadManager = $state<GamepadManager | null>(null);
+  let gamepadState = $state<GamepadConnectionState>({
     connected: 0,
     lastEvent: null,
     timestamp: Date.now()
-  };
-  let disconnectGamepadState: (() => void) | null = null;
+  });
+  let disconnectGamepadState = $state<(() => void) | null>(null);
 
   let games = $derived($gamesStore);
   let availableGameCount = $derived($gameCountStore);
