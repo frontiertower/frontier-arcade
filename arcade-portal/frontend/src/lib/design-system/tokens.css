@@ -30,12 +30,12 @@
   --color-hot-pink: #ff1493;
   --color-acid-green: #39ff14;
 
-  /* Arcade surface hierarchy - Dark theme base */
-  --surface-arcade-0: #0a0a0a;     /* Deep background */
-  --surface-arcade-1: #1a1a1a;     /* Card backgrounds */
-  --surface-arcade-2: #2a2a2a;     /* Elevated elements */
-  --surface-arcade-3: #3a3a3a;     /* Interactive hover states */
-  --surface-arcade-4: #4a4a4a;     /* Active states */
+  /* Arcade surface hierarchy - TRUE BLACK for CRT feel */
+  --surface-arcade-0: #000000;     /* Pure black cabinet background */
+  --surface-arcade-1: #0a0a0a;     /* Marquee/card backgrounds */
+  --surface-arcade-2: #1a1a1a;     /* Elevated elements */
+  --surface-arcade-3: #2a2a2a;     /* Interactive hover states */
+  --surface-arcade-4: #3a3a3a;     /* Active states */
 
   /* Semantic colors with neon variants */
   --color-success: var(--color-neon-green);
@@ -51,22 +51,23 @@
   --color-game-error: var(--color-error);
 
   /* ===== TYPOGRAPHY SCALE - ARCADE OPTIMIZED ===== */
-  /* Font families */
-  --font-primary: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
-  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'SF Mono', 'Monaco', 'Consolas', 'Roboto Mono', monospace;
+  /* Font families - True arcade aesthetics */
+  --font-primary: 'Press Start 2P', 'VT323', 'Courier New', monospace;
+  --font-display: 'Press Start 2P', 'VT323', 'Courier New', monospace;
+  --font-arcade-marquee: 'Bungee', 'Impact', 'Arial Black', sans-serif;
+  --font-mono: 'VT323', 'Courier New', monospace;
 
-  /* Type scale - Larger for distance viewing */
-  --text-xs: 0.875rem;    /* 14px - Small labels */
-  --text-sm: 1rem;        /* 16px - Body text minimum */
-  --text-base: 1.125rem;  /* 18px - Body text */
-  --text-lg: 1.25rem;     /* 20px - Subheadings */
-  --text-xl: 1.5rem;      /* 24px - Card titles */
-  --text-2xl: 1.875rem;   /* 30px - Section headers */
-  --text-3xl: 2.25rem;    /* 36px - Page titles */
-  --text-4xl: 3rem;       /* 48px - Hero text */
-  --text-5xl: 3.75rem;    /* 60px - Game titles */
-  --text-6xl: 4.5rem;     /* 72px - Portal branding */
+  /* Type scale - BOLD sizes for cabinet viewing (2-3 feet distance) */
+  --text-xs: 1rem;        /* 16px - Minimum readable */
+  --text-sm: 1.25rem;     /* 20px - Small labels */
+  --text-base: 1.5rem;    /* 24px - Body text */
+  --text-lg: 2rem;        /* 32px - Subheadings */
+  --text-xl: 2.5rem;      /* 40px - Card titles */
+  --text-2xl: 3rem;       /* 48px - Section headers */
+  --text-3xl: 4rem;       /* 64px - Page titles */
+  --text-4xl: 5rem;       /* 80px - Hero text */
+  --text-5xl: 6rem;       /* 96px - Game titles */
+  --text-6xl: 8rem;       /* 128px - Portal branding */
 
   /* Line heights for readability */
   --leading-tight: 1.25;
@@ -120,14 +121,21 @@
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
   --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
 
-  /* Neon glow effects */
-  --glow-primary: 0 0 20px var(--color-frontier-500);
-  --glow-neon-blue: 0 0 20px var(--color-neon-blue);
-  --glow-neon-pink: 0 0 20px var(--color-neon-pink);
-  --glow-neon-green: 0 0 20px var(--color-neon-green);
-  --glow-success: 0 0 20px var(--color-neon-green);
-  --glow-warning: 0 0 20px var(--color-electric-orange);
-  --glow-error: 0 0 20px var(--color-error);
+  /* Neon glow effects - INTENSE arcade marquee style */
+  --glow-primary: 0 0 30px var(--color-frontier-500), 0 0 60px var(--color-frontier-500);
+  --glow-neon-blue: 0 0 30px var(--color-neon-blue), 0 0 60px var(--color-neon-blue);
+  --glow-neon-pink: 0 0 30px var(--color-neon-pink), 0 0 60px var(--color-neon-pink);
+  --glow-neon-green: 0 0 30px var(--color-neon-green), 0 0 60px var(--color-neon-green);
+  --glow-success: 0 0 30px var(--color-neon-green), 0 0 60px var(--color-neon-green);
+  --glow-warning: 0 0 30px var(--color-electric-orange), 0 0 60px var(--color-electric-orange);
+  --glow-error: 0 0 30px var(--color-error), 0 0 60px var(--color-error);
+  --glow-focused: 0 0 40px var(--color-neon-blue), 0 0 80px var(--color-neon-blue), 0 0 120px var(--color-neon-blue);
+
+  /* CRT screen effects */
+  --crt-scanline-opacity: 0.1;
+  --crt-scanline-height: 2px;
+  --crt-glow-intensity: 1.2;
+  --crt-vignette: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.4) 100%);
 
   /* Border radius scale */
   --radius-sm: 0.25rem;   /* 4px */

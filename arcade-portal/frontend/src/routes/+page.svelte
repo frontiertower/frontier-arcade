@@ -157,328 +157,220 @@
   }
 </script>
 
-<main class="portal-container">
-  <header class="portal-header">
-    <h1 class="portal-title">Frontier Arcade Portal</h1>
-    <p class="portal-subtitle">Choose a game and press start to launch the cabinet.</p>
-    <div class="portal-stats">
-      <span class="stat-chip">Total Games: {availableGameCount}</span>
-      <span class="stat-chip">Featured: {featuredGames.length}</span>
-      <span class="stat-chip">Status: {statusMessage}</span>
-      <span class="stat-chip">Last Sync: {lastSyncLabel}</span>
-      <GamepadStatusIndicator state={gamepadState} />
-    </div>
-    {#if data.error}
-      <div class="portal-alert" role="alert">
-        <span class="alert-icon">⚠️</span>
-        <span>Backend unreachable — retry once the API is online.</span>
-        <button class="alert-action" type="button" on:click={retryLoad} disabled={refreshing}>
-          {refreshing ? 'Retrying…' : 'Retry now'}
-        </button>
+<main class="arcade-cabinet">
+  <header class="arcade-header">
+    <h1 class="arcade-title">FRONTIER ARCADE</h1>
+    {#if focusedGame}
+      <div class="focused-game-title">{focusedGame.title.toUpperCase()}</div>
+      <div class="game-status status-{focusedGame.status}">
+        {focusedGame.status === 'playing' ? '▶ NOW PLAYING' : focusedGame.status === 'loading' ? '⏳ LOADING' : '✓ READY'}
       </div>
+    {:else}
+      <div class="insert-coin">INSERT COIN</div>
     {/if}
   </header>
 
-  <section class="portal-body">
-    <aside class="game-details" aria-live="polite">
-      {#if focusedGame}
-        <div class="game-preview-card">
-          <h2 class="game-details-title">{focusedGame.title}</h2>
-          <p class="game-details-description">{focusedGame.description}</p>
-
-          <div class="game-meta-grid">
-            {#if focusedGame.meta?.players}
-              <div>
-                <dt>Players</dt>
-                <dd>{focusedGame.meta.players}</dd>
-              </div>
-            {/if}
-            {#if focusedGame.meta?.genre}
-              <div>
-                <dt>Genre</dt>
-                <dd>{focusedGame.meta.genre}</dd>
-              </div>
-            {/if}
-            {#if focusedGame.meta?.duration}
-              <div>
-                <dt>Session</dt>
-                <dd>{focusedGame.meta.duration}</dd>
-              </div>
-            {/if}
-          </div>
-
-          <div class="game-status-badge status-{focusedGame.status}">
-            {focusedGame.status === 'playing'
-              ? 'Currently playing'
-              : focusedGame.status === 'loading'
-              ? 'Loading'
-              : focusedGame.status === 'unavailable'
-              ? 'Unavailable'
-              : 'Ready to launch'}
-          </div>
-
-          <button class="detail-link" type="button" on:click={() => goto(`/game/${focusedGame?.id}`)}>
-            View details
-          </button>
-        </div>
-      {:else}
-        <div class="game-preview-card empty">
-          <h2 class="game-details-title">No game focused</h2>
-          <p class="game-details-description">
-            Navigate the grid with your controller or arrow keys to see game details.
-          </p>
-        </div>
-      {/if}
-    </aside>
-
-    <div class="game-grid-wrapper">
-      <div class="filter-bar">
-        {#each gameCategories as category}
-          <button
-            type="button"
-            class="filter-button {currentCategory === category.id ? 'active' : ''}"
-            on:click={() => selectCategory(category.id)}
-          >
-            {category.label}
-          </button>
-        {/each}
+  <section class="arcade-body">
+    {#if data.error}
+      <div class="arcade-alert">
+        <div class="alert-text">OUT OF ORDER</div>
+        <button class="retry-button" type="button" on:click={retryLoad} disabled={refreshing}>
+          {refreshing ? 'RESTARTING...' : 'RETRY'}
+        </button>
       </div>
+    {/if}
 
-      <NavigationGrid
-        games={filteredGames}
-        columns={4}
-        initialFocusId={focusedGame?.id ?? null}
-        on:focus={handleFocus}
-        on:select={handleSelect}
-        on:start={handleStart}
-        on:back={handleBack}
-        {gamepadManager}
-      />
-    </div>
+    <NavigationGrid
+      games={filteredGames}
+      columns={3}
+      initialFocusId={focusedGame?.id ?? null}
+      on:focus={handleFocus}
+      on:select={handleSelect}
+      on:start={handleStart}
+      on:back={handleBack}
+      {gamepadManager}
+    />
   </section>
 
-  <footer class="portal-footer">
-    <div class="controls-hint">
-      <span class="controls-hint-item">
-        <span class="control-icon">⬆️⬇️⬅️➡️</span>
-        Move focus
-      </span>
-      <span class="controls-hint-item">
-        <span class="control-icon">🎮</span>
-        Press <strong>A / Enter</strong> to launch
-      </span>
-      <span class="controls-hint-item">
-        <span class="control-icon">⏹️</span>
-        Hold <strong>Start</strong> to exit game
-      </span>
+  <footer class="arcade-footer">
+    <div class="arcade-controls">
+      <span class="control">🕹️ MOVE</span>
+      <span class="control">🅰️ PLAY</span>
+      <span class="control">START = EXIT</span>
     </div>
   </footer>
 </main>
 
 <style>
-  .portal-body {
-    display: grid;
-    grid-template-columns: minmax(320px, 420px) 1fr;
-    gap: var(--space-8);
-    padding: var(--space-8);
+  /* ARCADE CABINET - CRT Screen Aesthetic */
+  .arcade-cabinet {
+    min-height: 100vh;
+    background: #000000;
+    position: relative;
+    display: flex;
+    flex-direction: column;
   }
 
-  .portal-alert {
+  /* CRT Scanline Effect */
+  .arcade-cabinet::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.15),
+      rgba(0, 0, 0, 0.15) 1px,
+      transparent 1px,
+      transparent 2px
+    );
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* Header - Arcade Marquee Style */
+  .arcade-header {
+    padding: var(--space-8) var(--space-6);
+    text-align: center;
+    background: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, transparent 100%);
+    position: relative;
+    z-index: 2;
+  }
+
+  .arcade-title {
+    font-family: var(--font-display);
+    font-size: var(--text-4xl);
+    color: var(--color-neon-blue);
+    text-shadow: var(--glow-neon-blue);
+    letter-spacing: 0.2em;
+    margin: 0 0 var(--space-6) 0;
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  .focused-game-title {
+    font-family: var(--font-arcade-marquee);
+    font-size: var(--text-3xl);
+    color: #FFFFFF;
+    text-shadow: 0 0 20px #FFFFFF, 0 0 40px var(--color-neon-pink);
+    letter-spacing: 0.1em;
+    margin-top: var(--space-4);
+  }
+
+  .game-status {
+    font-family: var(--font-display);
+    font-size: var(--text-base);
     margin-top: var(--space-3);
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-lg);
-    background: rgba(255, 140, 0, 0.18);
-    border: 1px solid rgba(255, 140, 0, 0.35);
-    font-size: var(--text-sm);
-    color: rgba(255, 255, 255, 0.85);
+    letter-spacing: 0.15em;
   }
 
-  .alert-icon {
-    font-size: var(--text-lg);
+  .game-status.status-playing {
+    color: var(--color-neon-green);
+    text-shadow: var(--glow-neon-green);
   }
 
-  .alert-action {
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-full);
-    border: 1px solid rgba(255, 255, 255, 0.4);
+  .game-status.status-loading {
+    color: var(--color-neon-blue);
+    text-shadow: var(--glow-neon-blue);
+    animation: blink 1s step-start infinite;
+  }
+
+  .insert-coin {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    color: var(--color-cyber-yellow);
+    text-shadow: 0 0 30px var(--color-cyber-yellow);
+    letter-spacing: 0.2em;
+    margin-top: var(--space-4);
+    animation: blink 1.5s step-start infinite;
+  }
+
+  /* Body - Game Grid */
+  .arcade-body {
+    flex: 1;
+    padding: var(--space-6);
+    position: relative;
+    z-index: 2;
+  }
+
+  .arcade-alert {
+    background: rgba(255, 0, 0, 0.2);
+    border: 3px solid var(--color-error);
+    padding: var(--space-8);
+    text-align: center;
+    margin: var(--space-12) auto;
+    max-width: 600px;
+    box-shadow: var(--glow-error);
+  }
+
+  .alert-text {
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    color: var(--color-error);
+    text-shadow: var(--glow-error);
+    letter-spacing: 0.15em;
+    margin-bottom: var(--space-6);
+  }
+
+  .retry-button {
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    padding: var(--space-4) var(--space-8);
     background: transparent;
-    color: inherit;
+    border: 3px solid var(--color-cyber-yellow);
+    color: var(--color-cyber-yellow);
+    text-shadow: 0 0 10px var(--color-cyber-yellow);
+    letter-spacing: 0.1em;
     cursor: pointer;
+    transition: all 0.2s;
   }
 
-  .alert-action:disabled {
-    opacity: 0.6;
+  .retry-button:hover:not(:disabled) {
+    background: var(--color-cyber-yellow);
+    color: #000000;
+    box-shadow: 0 0 30px var(--color-cyber-yellow);
+  }
+
+  .retry-button:disabled {
+    opacity: 0.5;
     cursor: not-allowed;
   }
 
-  @media (max-width: 1280px) {
-    .portal-body {
-      grid-template-columns: 1fr;
-    }
-
-    .game-grid-wrapper {
-      order: 1;
-    }
-
-    .game-details {
-      order: 2;
-    }
-  }
-
-  .portal-stats {
-    display: flex;
-    gap: var(--space-3);
-    margin-top: var(--space-3);
-    flex-wrap: wrap;
-  }
-
-  .stat-chip {
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-full);
-    background: rgba(139, 92, 246, 0.2);
-    color: var(--color-frontier-200);
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .game-details {
-    background: linear-gradient(135deg, rgba(26, 26, 26, 0.82), rgba(42, 42, 42, 0.88));
-    border-radius: var(--radius-xl);
+  /* Footer - Control Instructions */
+  .arcade-footer {
     padding: var(--space-6);
-    border: 1px solid rgba(139, 92, 246, 0.25);
-    box-shadow: var(--shadow-md);
-    min-height: 300px;
+    background: linear-gradient(0deg, rgba(0,0,0,0.9) 0%, transparent 100%);
+    position: relative;
+    z-index: 2;
   }
 
-  .game-preview-card {
+  .arcade-controls {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
-  .game-preview-card.empty {
-    align-items: center;
-    text-align: center;
-  }
-
-  .game-details-title {
-    font-size: var(--text-3xl);
-    margin: 0;
-    font-family: var(--font-display);
-  }
-
-  .game-details-description {
-    margin: 0;
-    font-size: var(--text-base);
-    color: rgba(255, 255, 255, 0.78);
-    line-height: var(--leading-relaxed);
-  }
-
-  .game-meta-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: var(--space-3);
-  }
-
-  .game-meta-grid dt {
-    font-size: var(--text-xs);
-    color: rgba(255, 255, 255, 0.6);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  .game-meta-grid dd {
-    margin: 0;
-    font-size: var(--text-sm);
-    font-weight: var(--font-semibold);
-  }
-
-  .game-status-badge {
-    display: inline-flex;
-    align-items: center;
     justify-content: center;
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-full);
-    font-size: var(--text-xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    background: rgba(139, 92, 246, 0.2);
-  }
-
-  .game-status-badge.status-playing {
-    background: rgba(57, 255, 20, 0.18);
-    color: var(--color-neon-green);
-  }
-
-  .game-status-badge.status-loading {
-    background: rgba(0, 255, 255, 0.18);
+    gap: var(--space-12);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
     color: var(--color-neon-blue);
+    text-shadow: 0 0 10px var(--color-neon-blue);
   }
 
-  .game-status-badge.status-unavailable {
-    background: rgba(102, 102, 102, 0.25);
-    color: rgba(255, 255, 255, 0.6);
+  .control {
+    letter-spacing: 0.1em;
   }
 
-  .detail-link {
-    align-self: flex-start;
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-full);
-    border: 1px solid rgba(167, 139, 250, 0.3);
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-    transition: all var(--transition-normal) var(--ease-out);
+  /* Animations */
+  @keyframes pulse-glow {
+    0%, 100% {
+      text-shadow: 0 0 20px var(--color-neon-blue), 0 0 40px var(--color-neon-blue);
+    }
+    50% {
+      text-shadow: 0 0 30px var(--color-neon-blue), 0 0 60px var(--color-neon-blue), 0 0 90px var(--color-neon-blue);
+    }
   }
 
-  .detail-link:hover {
-    border-color: var(--color-frontier-500);
-    box-shadow: 0 0 10px rgba(167, 139, 250, 0.35);
-  }
-
-  .game-grid-wrapper {
-    background: rgba(10, 10, 10, 0.6);
-    border-radius: var(--radius-xl);
-    border: 1px solid rgba(139, 92, 246, 0.2);
-    box-shadow: var(--shadow-md);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
-  .filter-bar {
-    display: flex;
-    gap: var(--space-3);
-    padding: var(--space-4) var(--space-6) 0;
-    flex-wrap: wrap;
-  }
-
-  .filter-button {
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-full);
-    border: 1px solid rgba(139, 92, 246, 0.35);
-    background: rgba(42, 42, 42, 0.9);
-    color: rgba(255, 255, 255, 0.72);
-    font-size: var(--text-xs);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all var(--transition-normal) var(--ease-out);
-  }
-
-  .filter-button.active {
-    background: var(--color-frontier-600);
-    color: white;
-    box-shadow: var(--glow-primary);
-  }
-
-  .filter-button:hover,
-  .filter-button:focus {
-    border-color: var(--color-frontier-400);
-    color: var(--color-frontier-200);
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0.3; }
   }
 </style>
