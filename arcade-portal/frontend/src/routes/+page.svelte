@@ -162,9 +162,6 @@
     <h1 class="arcade-title">FRONTIER ARCADE</h1>
     {#if focusedGame}
       <div class="focused-game-title">{focusedGame.title.toUpperCase()}</div>
-      <div class="game-status status-{focusedGame.status}">
-        {focusedGame.status === 'playing' ? '▶ NOW PLAYING' : focusedGame.status === 'loading' ? '⏳ LOADING' : '✓ READY'}
-      </div>
     {:else}
       <div class="insert-coin">INSERT COIN</div>
     {/if}

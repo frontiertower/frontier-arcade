@@ -49,13 +49,13 @@
   function getStatusLabel(value: GameStatus): string {
     switch (value) {
       case 'playing':
-        return 'Now Playing';
+        return '▶ NOW PLAYING';
       case 'unavailable':
-        return 'Unavailable';
+        return '✗ UNAVAILABLE';
       case 'loading':
-        return 'Loading';
+        return '⏳ LOADING';
       default:
-        return 'Ready to Launch';
+        return '✓ READY';
     }
   }
 
@@ -246,32 +246,65 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-5);
     border-radius: var(--radius-full);
-    font-size: var(--text-xs);
-    font-weight: var(--font-semibold);
-    letter-spacing: 0.04em;
+    font-size: var(--text-sm);
+    font-weight: var(--font-bold);
+    letter-spacing: 0.08em;
     text-transform: uppercase;
+    border: 2px solid transparent;
+    transition: padding 0.3s ease, font-size 0.3s ease, border-width 0.3s ease,
+                text-shadow 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  button.game-card.focused .status-pill {
+    padding: var(--space-4) var(--space-6);
+    font-size: var(--text-base);
+    border-width: 3px;
   }
 
   .status-available {
     background: var(--status-available-bg);
     color: var(--color-frontier-300);
+    text-shadow: 0 0 10px var(--color-frontier-300);
+    border-color: var(--color-frontier-400);
+  }
+
+  button.game-card.focused .status-available {
+    text-shadow: 0 0 20px var(--color-frontier-300), 0 0 40px var(--color-frontier-300);
+    border-color: var(--color-frontier-300);
   }
 
   .status-playing {
     background: var(--status-playing-bg);
     color: var(--color-neon-green);
+    text-shadow: 0 0 15px var(--color-neon-green);
+    border-color: var(--color-neon-green);
+    animation: pulse-playing 1.5s ease-in-out infinite;
+  }
+
+  button.game-card.focused .status-playing {
+    text-shadow: 0 0 25px var(--color-neon-green), 0 0 50px var(--color-neon-green), 0 0 75px var(--color-neon-green);
+    box-shadow: 0 0 30px var(--color-neon-green);
   }
 
   .status-unavailable {
     background: var(--status-unavailable-bg);
     color: #aaaaaa;
+    border-color: #666666;
   }
 
   .status-loading {
     background: var(--status-loading-bg);
     color: var(--color-neon-blue);
+    text-shadow: 0 0 15px var(--color-neon-blue);
+    border-color: var(--color-neon-blue);
+    animation: pulse-loading 1s ease-in-out infinite;
+  }
+
+  button.game-card.focused .status-loading {
+    text-shadow: 0 0 25px var(--color-neon-blue), 0 0 50px var(--color-neon-blue);
+    box-shadow: 0 0 30px var(--color-neon-blue);
   }
 
   .game-card__title {
@@ -313,6 +346,28 @@
     }
     to {
       transform: rotate(360deg);
+    }
+  }
+
+  @keyframes pulse-playing {
+    0%, 100% {
+      text-shadow: 0 0 15px var(--color-neon-green);
+      border-color: var(--color-neon-green);
+    }
+    50% {
+      text-shadow: 0 0 30px var(--color-neon-green), 0 0 60px var(--color-neon-green);
+      border-color: rgba(57, 255, 20, 0.5);
+    }
+  }
+
+  @keyframes pulse-loading {
+    0%, 100% {
+      text-shadow: 0 0 15px var(--color-neon-blue);
+      opacity: 1;
+    }
+    50% {
+      text-shadow: 0 0 30px var(--color-neon-blue), 0 0 60px var(--color-neon-blue);
+      opacity: 0.7;
     }
   }
 </style>
